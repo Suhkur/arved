@@ -21,6 +21,8 @@ fully offline after the first load.
 - Light and dark themes with a header toggle; the choice is remembered and applied
   before the first paint so the app never flashes.
 - A bar chart of the last twelve periods, switchable between €, m³ and kWh.
+- A compact euro trend of the last six periods inside the total-to-pay panel,
+  with a link that jumps to the full chart in the € view.
 - A sanity warning when a reading is several times the previous period or above a
   hard threshold, shown in the totals panel without blocking the save.
 - "Install app" button appears when the browser fires the install prompt.
