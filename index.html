@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arved / Счётчики — Tallinn</title>
+    <meta name="description" content="Счётчики воды и электричества для Tallinn: расчёт по тарифам, история показаний и копирование сводки.">
+
+    <!-- Настройки для добавления на главный экран смартфона (iOS / Android PWA) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Arved">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#090d16">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Иконки -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Cpath d='M50 18c-16 18-26 30-26 42a26 26 0 0052 0c0-12-10-24-26-42z' fill='%2310b981'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+
+    <!-- Скомпилированный Tailwind + локальный шрифт Inter (собирается: npm run build) -->
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 pb-14">
+
+    <div class="max-w-3xl mx-auto px-4 pt-6 sm:pt-10 space-y-6">
+        
+        <!-- Шапка приложения и настройки тарифов -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg backdrop-blur-sm">
+            <div class="flex items-start justify-between gap-3 w-full sm:w-auto">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span data-i18n="appTitle">Счётчики и расчёт</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Tallinn</p>
+                </div>
+
+                <!-- Переключатель языка RU / ET -->
+                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+                    <button type="button" id="langRuBtn"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-500 text-slate-950">
+                        RU
+                    </button>
+                    <button type="button" id="langEtBtn"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white">
+                        ET
+                    </button>
+                </div>
+            </div>
+
+            <!-- Блок тарифов с быстрым редактированием -->
+            <div class="flex items-center justify-between sm:justify-start gap-3 bg-slate-950/80 p-3 rounded-xl border border-slate-800/90">
+                <div class="flex flex-col">
+                    <label for="waterTariff" class="text-[11px] font-medium text-cyan-400 uppercase tracking-wider flex items-center gap-1">
+                        <span data-i18n="waterTariffLabel">Вода (€/м³)</span>
+                    </label>
+                    <input type="number" id="waterTariff" step="0.001" min="0" value="2.31"
+                        class="w-24 bg-slate-900/80 border border-slate-800 text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-lg px-2 py-1 mt-1 transition">
+                </div>
+                <div class="h-10 w-px bg-slate-800"></div>
+                <div class="flex flex-col">
+                    <label for="elecTariff" class="text-[11px] font-medium text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                        <span data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
+                    </label>
+                    <input type="number" id="elecTariff" step="0.001" min="0" value="0.24"
+                        class="w-24 bg-slate-900/80 border border-slate-800 text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-lg px-2 py-1 mt-1 transition">
+                </div>
+            </div>
+        </header>
+
+        <!-- Основная сетка ввода показаний -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            
+            <!-- Карточка: Холодная вода -->
+            <section class="bg-slate-900/80 border border-slate-800 hover:border-cyan-500/30 transition-colors rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                <!-- Иконка капли (SVG) -->
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.5c-4.142 0-7.5-3.358-7.5-7.5 0-4.636 6.326-10.67 7.12-11.404a.56.56 0 01.76 0C13.174 3.33 19.5 9.364 19.5 14c0 4.142-3.358 7.5-7.5 7.5z"/>
+                                </svg>
+                            </div>
+                            <h2 class="font-semibold text-lg text-white" data-i18n="coldWater">Холодная вода</h2>
+                        </div>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">m³</span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <label for="prevWater" class="block text-xs font-medium text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
+                            <input type="number" id="prevWater" step="0.001" placeholder="0000.000"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono text-base transition outline-none">
+                        </div>
+                        <div>
+                            <label for="currWater" class="block text-xs font-medium text-cyan-400 mb-1" data-i18n="currReading">Текущее показание</label>
+                            <input type="number" id="currWater" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-lg font-semibold transition outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ошибка валидации воды -->
+                <p id="waterError" class="hidden text-xs text-rose-400 mt-3 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span data-i18n="valError">Текущее значение меньше предыдущего</span>
+                </p>
+
+                <!-- Итог по воде -->
+                <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-baseline justify-between">
+                    <div>
+                        <span class="text-xs text-slate-400 block" data-i18n="consumption">Расход</span>
+                        <span id="waterDiff" class="font-mono font-semibold text-cyan-400 text-base">0.000 m³</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block" data-i18n="amount">Сумма</span>
+                        <span id="waterCost" class="font-bold text-white text-xl">0.00 €</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Карточка: Электричество -->
+            <section class="bg-slate-900/80 border border-slate-800 hover:border-amber-500/30 transition-colors rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                <!-- Иконка молнии (SVG) -->
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <h2 class="font-semibold text-lg text-white" data-i18n="electricity">Электричество</h2>
+                        </div>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">kWh</span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <label for="prevElec" class="block text-xs font-medium text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
+                            <input type="number" id="prevElec" step="1" placeholder="00000"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono text-base transition outline-none">
+                        </div>
+                        <div>
+                            <label for="currElec" class="block text-xs font-medium text-amber-400 mb-1" data-i18n="currReading">Текущее показание</label>
+                            <input type="number" id="currElec" step="1" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-lg font-semibold transition outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ошибка валидации электричества -->
+                <p id="elecError" class="hidden text-xs text-rose-400 mt-3 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span data-i18n="valError">Текущее значение меньше предыдущего</span>
+                </p>
+
+                <!-- Итог по электричеству -->
+                <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-baseline justify-between">
+                    <div>
+                        <span class="text-xs text-slate-400 block" data-i18n="consumption">Расход</span>
+                        <span id="elecDiff" class="font-mono font-semibold text-amber-400 text-base">0 kWh</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block" data-i18n="amount">Сумма</span>
+                        <span id="elecCost" class="font-bold text-white text-xl">0.00 €</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Итоговая панель и действия -->
+        <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400" data-i18n="totalToPay">Итого к оплате</span>
+                    <div id="totalCost" class="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-1">0.00 €</div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <input type="text" id="periodLabel" placeholder="Период (напр. Декабрь 2026)" data-i18n-placeholder="periodPlaceholder"
+                        class="bg-slate-950/90 border border-slate-700 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition">
+
+                    <button id="saveBtn" type="button"
+                        class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span data-i18n="saveBtn">Сохранить и перенести</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Блок готового сообщения на эстонском -->
+            <div class="mt-6 pt-5 border-t border-slate-800/80">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-medium text-slate-400" data-i18n="landlordMsgLabel">Сообщение для арендодателя (Eesti keeles)</span>
+                    <button id="copyBtn" type="button"
+                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 border border-slate-700 cursor-pointer">
+                        <svg id="copyIcon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                        </svg>
+                        <span id="copyBtnText" data-i18n="copyBtn">Скопировать сообщение</span>
+                    </button>
+                </div>
+                <pre id="messagePreview" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-300 whitespace-pre-wrap leading-relaxed select-all"></pre>
+            </div>
+        </section>
+
+        <!-- История расчётов -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="font-semibold text-base sm:text-lg text-white" data-i18n="historyTitle">История показаний</h2>
+                    <p class="text-xs text-slate-500 mt-0.5" data-i18n="historyHint">Нажмите ↻ чтобы загрузить запись в калькулятор</p>
+                </div>
+                <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs text-slate-500 hover:text-slate-300 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60">
+                    Сбросить к начальным
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                            <th class="pb-3 pr-3" data-i18n="thPeriod">Дата / Период</th>
+                            <th class="pb-3 px-3" data-i18n="thWater">Вода (m³)</th>
+                            <th class="pb-3 px-3" data-i18n="thElec">Свет (kWh)</th>
+                            <th class="pb-3 px-3 text-right" data-i18n="thTotal">Сумма</th>
+                            <th class="pb-3 pl-3 text-right" data-i18n="thActions">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList" class="divide-y divide-slate-800/60 text-sm">
+                        <!-- Записи рендерятся через JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Подсказка как добавить на главный экран телефона -->
+        <section class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between gap-3 text-xs text-slate-400">
+            <div class="flex items-center gap-3">
+                <div class="p-2 rounded-xl bg-slate-800 text-emerald-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <span data-i18n="pwaTip">Чтобы добавить на главный экран: откройте меню браузера (⋮ или «Поделиться») → «Добавить на гл. экран».</span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Уведомление (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+            <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toastText">Сохранено</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY_HISTORY = 'tallinn_local_history_v2';
+        const STORAGE_KEY_INPUTS = 'tallinn_local_inputs_v2';
+        const STORAGE_KEY_LANG = 'tallinn_calc_lang_v2';
+
+        let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || 'ru';
+
+        // Словарь переводов RU / ET
+        const I18N = {
+            ru: {
+                appTitle: 'Счётчики и расчёт',
+                waterTariffLabel: 'Вода (€/м³)',
+                elecTariffLabel: 'Свет (€/кВт·ч)',
+                coldWater: 'Холодная вода',
+                electricity: 'Электричество',
+                prevReading: 'Предыдущее показание',
+                currReading: 'Текущее показание',
+                enterCurrent: 'Введите текущее...',
+                valError: 'Текущее значение меньше предыдущего',
+                consumption: 'Расход',
+                amount: 'Сумма',
+                totalToPay: 'Итого к оплате',
+                periodPlaceholder: 'Период (напр. Декабрь 2026)',
+                saveBtn: 'Сохранить и перенести',
+                landlordMsgLabel: 'Сообщение для арендодателя (Eesti keeles)',
+                copyBtn: 'Скопировать сообщение',
+                copiedBtn: 'Скопировано!',
+                historyTitle: 'История показаний',
+                historyHint: 'Нажмите ↻ чтобы загрузить запись в калькулятор',
+                resetBtn: 'Сбросить к начальным',
+                thPeriod: 'Дата / Период',
+                thWater: 'Вода (m³)',
+                thElec: 'Свет (kWh)',
+                thTotal: 'Сумма',
+                thActions: 'Действия',
+                emptyHistory: 'История расчётов пуста',
+                initialBadge: 'Начальные',
+                pwaTip: 'Чтобы добавить на главный экран: откройте меню браузера (⋮ или «Поделиться») → «Добавить на гл. экран».',
+                toastCopied: 'Сообщение скопировано в буфер обмена',
+                toastCopyErr: 'Не удалось скопировать текст',
+                toastFillAll: 'Заполните все текущие показания',
+                toastFixErr: 'Исправьте ошибку в показаниях',
+                toastSaved: 'Сохранено и перенесено на новый месяц!',
+                toastLoaded: 'Показания загружены',
+                toastDeleted: 'Запись удалена',
+                toastReset: 'Данные сброшены к начальным',
+                months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
+            },
+            et: {
+                appTitle: 'Näidud ja arvestus',
+                waterTariffLabel: 'Vesi (€/m³)',
+                elecTariffLabel: 'Elekter (€/kWh)',
+                coldWater: 'Külm vesi',
+                electricity: 'Elekter',
+                prevReading: 'Eelmine näit',
+                currReading: 'Praegune näit',
+                enterCurrent: 'Sisesta praegune...',
+                valError: 'Praegune näit on väiksem kui eelmine',
+                consumption: 'Tarbimine',
+                amount: 'Summa',
+                totalToPay: 'Kokku tasuda',
+                periodPlaceholder: 'Periood (nt Detsember 2026)',
+                saveBtn: 'Salvesta ja kanna üle',
+                landlordMsgLabel: 'Sõnum üürileandjale (Eesti keeles)',
+                copyBtn: 'Kopeeri sõnum',
+                copiedBtn: 'Kopeeritud!',
+                historyTitle: 'Näitude ajalugu',
+                historyHint: 'Vajuta ↻ et laadida kirje kalkulaatorisse',
+                resetBtn: 'Taasta algandmed',
+                thPeriod: 'Kuupäev / Periood',
+                thWater: 'Vesi (m³)',
+                thElec: 'Elekter (kWh)',
+                thTotal: 'Summa',
+                thActions: 'Tegevused',
+                emptyHistory: 'Näitude ajalugu on tühi',
+                initialBadge: 'Algnäidud',
+                pwaTip: 'Avakuvale lisamiseks: ava brauseri menüü (⋮ või «Jaga») → «Lisa avakuvale».',
+                toastCopied: 'Sõnum kopeeritud lõikelauale',
+                toastCopyErr: 'Teksti kopeerimine ebaõnnestus',
+                toastFillAll: 'Täida kõik praegused näidud',
+                toastFixErr: 'Paranda viga näitudes',
+                toastSaved: 'Salvestatud ja uude kuusse üle kantud!',
+                toastLoaded: 'Näidud laaditud',
+                toastDeleted: 'Kirje kustutatud',
+                toastReset: 'Algandmed taastatud',
+                months: ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember']
+            }
+        };
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
+        }
+
+        // Начальные данные из акта приёмки и предыдущих расчётов
+        const DEFAULT_HISTORY = [
+            {
+                id: 'init-2',
+                createdAt: 1793500000000,
+                date: 'Ноябрь 2026',
+                prevWater: 1256.133,
+                currWater: 1264.477,
+                waterDiff: 8.344,
+                prevElec: 78828,
+                currElec: 79440,
+                elecDiff: 612,
+                waterTariff: 2.31,
+                elecTariff: 0.24,
+                total: 166.15,
+                isInitialAct: false
+            },
+            {
+                id: 'init-1',
+                createdAt: 1790800000000,
+                date: 'Октябрь 2026',
+                prevWater: 1249.263,
+                currWater: 1256.133,
+                waterDiff: 6.870,
+                prevElec: 78597,
+                currElec: 78828,
+                elecDiff: 231,
+                waterTariff: 2.31,
+                elecTariff: 0.24,
+                total: 71.31,
+                isInitialAct: false
+            },
+            {
+                id: 'init-0',
+                createdAt: 1788220800000,
+                date: '01.09.2026 (Акт)',
+                prevWater: 1249.263,
+                currWater: 1249.263,
+                waterDiff: 0,
+                prevElec: 78597,
+                currElec: 78597,
+                elecDiff: 0,
+                waterTariff: 2.31,
+                elecTariff: 0.24,
+                total: 0,
+                isInitialAct: true
+            }
+        ];
+
+        // DOM-элементы
+        const els = {
+            langRuBtn: document.getElementById('langRuBtn'),
+            langEtBtn: document.getElementById('langEtBtn'),
+            waterTariff: document.getElementById('waterTariff'),
+            elecTariff: document.getElementById('elecTariff'),
+            prevWater: document.getElementById('prevWater'),
+            currWater: document.getElementById('currWater'),
+            prevElec: document.getElementById('prevElec'),
+            currElec: document.getElementById('currElec'),
+            waterError: document.getElementById('waterError'),
+            elecError: document.getElementById('elecError'),
+            waterDiff: document.getElementById('waterDiff'),
+            waterCost: document.getElementById('waterCost'),
+            elecDiff: document.getElementById('elecDiff'),
+            elecCost: document.getElementById('elecCost'),
+            totalCost: document.getElementById('totalCost'),
+            periodLabel: document.getElementById('periodLabel'),
+            messagePreview: document.getElementById('messagePreview'),
+            copyBtn: document.getElementById('copyBtn'),
+            copyBtnText: document.getElementById('copyBtnText'),
+            saveBtn: document.getElementById('saveBtn'),
+            historyList: document.getElementById('historyList'),
+            resetDemoBtn: document.getElementById('resetDemoBtn'),
+            toast: document.getElementById('toast'),
+            toastText: document.getElementById('toastText'),
+            toastDot: document.getElementById('toastDot')
+        };
+
+        let historyData = [];
+
+        // Переключение языка интерфейса
+        function setLanguage(lang) {
+            currentLang = lang === 'et' ? 'et' : 'ru';
+            localStorage.setItem(STORAGE_KEY_LANG, currentLang);
+            document.documentElement.lang = currentLang;
+
+            if (currentLang === 'ru') {
+                els.langRuBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-500 text-slate-950';
+                els.langEtBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white';
+            } else {
+                els.langEtBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-500 text-slate-950';
+                els.langRuBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white';
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+
+            renderHistory();
+        }
+
+        // Показ всплывающего уведомления
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            clearTimeout(toastTimeout);
+            els.toastText.textContent = message;
+            els.toastDot.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+            els.toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            toastTimeout = setTimeout(() => {
+                els.toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Форматирование чисел
+        function fmtWater(num) {
+            return Number(num).toFixed(3);
+        }
+
+        function fmtMoney(num) {
+            return Number(num).toFixed(2);
+        }
+
+        function fmtTariff(num) {
+            const n = Number(num);
+            return Number.isInteger(n * 100) ? n.toFixed(2) : n.toString();
+        }
+
+        // Получение названия текущего месяца на выбранном языке
+        function getDefaultPeriodName() {
+            const months = t('months');
+            const now = new Date();
+            return `${months[now.getMonth()]} ${now.getFullYear()}`;
+        }
+
+        // Основной расчёт и обновление UI
+        function calculate() {
+            const wTariff = Math.max(0, parseFloat(els.waterTariff.value) || 0);
+            const eTariff = Math.max(0, parseFloat(els.elecTariff.value) || 0);
+
+            const pWater = parseFloat(els.prevWater.value);
+            const cWater = parseFloat(els.currWater.value);
+            const pElec = parseFloat(els.prevElec.value);
+            const cElec = parseFloat(els.currElec.value);
+
+            let waterDiff = 0;
+            let waterCost = 0;
+            let hasWaterError = false;
+
+            if (!isNaN(pWater) && !isNaN(cWater)) {
+                if (cWater < pWater) {
+                    hasWaterError = true;
+                } else {
+                    waterDiff = +(cWater - pWater).toFixed(3);
+                    waterCost = +(waterDiff * wTariff).toFixed(2);
+                }
+            }
+
+            let elecDiff = 0;
+            let elecCost = 0;
+            let hasElecError = false;
+
+            if (!isNaN(pElec) && !isNaN(cElec)) {
+                if (cElec < pElec) {
+                    hasElecError = true;
+                } else {
+                    elecDiff = Math.round(cElec - pElec);
+                    elecCost = +(elecDiff * eTariff).toFixed(2);
+                }
+            }
+
+            els.waterError.classList.toggle('hidden', !hasWaterError);
+            els.elecError.classList.toggle('hidden', !hasElecError);
+
+            els.waterDiff.textContent = `${fmtWater(waterDiff)} m³`;
+            els.waterCost.textContent = `${fmtMoney(waterCost)} €`;
+
+            els.elecDiff.textContent = `${elecDiff} kWh`;
+            els.elecCost.textContent = `${fmtMoney(elecCost)} €`;
+
+            const total = +(waterCost + elecCost).toFixed(2);
+            els.totalCost.textContent = `${fmtMoney(total)} €`;
+
+            // Формирование текста сообщения на эстонском языке
+            const dispPrevW = !isNaN(pWater) ? fmtWater(pWater) : '0.000';
+            const dispCurrW = (!isNaN(cWater) && !hasWaterError) ? fmtWater(cWater) : dispPrevW;
+            
+            const dispPrevE = !isNaN(pElec) ? Math.round(pElec) : '0';
+            const dispCurrE = (!isNaN(cElec) && !hasElecError) ? Math.round(cElec) : dispPrevE;
+
+            const msg = `Tere!
+
+Selle kuu tarbimine:
+• Vesi: ${dispCurrW} - ${dispPrevW} = ${fmtWater(waterDiff)} m³ (× ${fmtTariff(wTariff)} € = ${fmtMoney(waterCost)} €)
+• Elekter: ${dispCurrE} - ${dispPrevE} = ${elecDiff} kWh (× ${fmtTariff(eTariff)} € = ${fmtMoney(elecCost)} €)
+
+Kokku: ${fmtMoney(total)} €`;
+
+            els.messagePreview.textContent = msg;
+
+            return {
+                hasError: hasWaterError || hasElecError,
+                isComplete: !isNaN(pWater) && !isNaN(cWater) && !isNaN(pElec) && !isNaN(cElec),
+                pWater, cWater, waterDiff, waterCost, wTariff,
+                pElec, cElec, elecDiff, elecCost, eTariff,
+                total
+            };
+        }
+
+        // Копирование текста через document.execCommand('copy')
+        function copyMessage() {
+            const text = els.messagePreview.textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                els.copyBtnText.textContent = t('copiedBtn');
+                els.copyBtn.classList.add('border-emerald-500/50', 'text-emerald-300', 'bg-emerald-950/50');
+                showToast(t('toastCopied'));
+
+                setTimeout(() => {
+                    els.copyBtnText.textContent = t('copyBtn');
+                    els.copyBtn.classList.remove('border-emerald-500/50', 'text-emerald-300', 'bg-emerald-950/50');
+                }, 2000);
+            } catch (err) {
+                showToast(t('toastCopyErr'), true);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // Сохранение текущего расчёта в историю и перенос показаний
+        function handleSaveRecord() {
+            const state = calculate();
+
+            if (!state.isComplete) {
+                showToast(t('toastFillAll'), true);
+                return;
+            }
+            if (state.hasError) {
+                showToast(t('toastFixErr'), true);
+                return;
+            }
+
+            const customLabel = els.periodLabel.value.trim();
+            const now = new Date();
+            const fallbackDate = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+            const dateStr = customLabel || fallbackDate;
+
+            const newEntry = {
+                id: Date.now().toString(),
+                createdAt: Date.now(),
+                date: dateStr,
+                prevWater: state.pWater,
+                currWater: state.cWater,
+                waterDiff: state.waterDiff,
+                prevElec: Math.round(state.pElec),
+                currElec: Math.round(state.cElec),
+                elecDiff: state.elecDiff,
+                waterTariff: state.wTariff,
+                elecTariff: state.eTariff,
+                total: state.total,
+                isInitialAct: false
+            };
+
+            historyData.unshift(newEntry);
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+
+            els.prevWater.value = fmtWater(state.cWater);
+            els.currWater.value = '';
+            els.prevElec.value = String(Math.round(state.cElec));
+            els.currElec.value = '';
+            els.periodLabel.value = '';
+
+            saveLocalInputs();
+            calculate();
+            renderHistory();
+            showToast(t('toastSaved'));
+        }
+
+        // Отрисовка таблицы истории
+        function renderHistory() {
+            if (historyData.length === 0) {
+                els.historyList.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-slate-500 text-sm">${t('emptyHistory')}</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            els.historyList.innerHTML = historyData.map(item => {
+                const waterInfo = item.isInitialAct
+                    ? `<span class="font-mono text-slate-300">${fmtWater(item.currWater)}</span>`
+                    : `<div class="font-mono text-xs text-slate-400">${fmtWater(item.prevWater)} → <span class="text-slate-200">${fmtWater(item.currWater)}</span></div>
+                       <div class="text-xs font-medium text-cyan-400">+${fmtWater(item.waterDiff)} m³</div>`;
+
+                const elecInfo = item.isInitialAct
+                    ? `<span class="font-mono text-slate-300">${item.currElec}</span>`
+                    : `<div class="font-mono text-xs text-slate-400">${item.prevElec} → <span class="text-slate-200">${item.currElec}</span></div>
+                       <div class="text-xs font-medium text-amber-400">+${item.elecDiff} kWh</div>`;
+
+                const totalBadge = item.isInitialAct
+                    ? `<span class="text-xs text-slate-500">${t('initialBadge')}</span>`
+                    : `<span class="font-bold text-emerald-400">${fmtMoney(item.total)} €</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-800/30 transition-colors group">
+                        <td class="py-3.5 pr-3 align-top">
+                            <span class="font-medium text-slate-200 block">${item.date}</span>
+                        </td>
+                        <td class="py-3.5 px-3 align-top">${waterInfo}</td>
+                        <td class="py-3.5 px-3 align-top">${elecInfo}</td>
+                        <td class="py-3.5 px-3 align-top text-right whitespace-nowrap">${totalBadge}</td>
+                        <td class="py-3.5 pl-3 align-top text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" onclick="restoreEntry('${item.id}')"
+                                    class="p-2 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="deleteEntry('${item.id}')"
+                                    class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Восстановление показаний из записи истории в калькулятор
+        window.restoreEntry = function(id) {
+            const item = historyData.find(x => x.id === id);
+            if (!item) return;
+
+            if (item.isInitialAct) {
+                els.prevWater.value = fmtWater(item.currWater);
+                els.currWater.value = '';
+                els.prevElec.value = item.currElec;
+                els.currElec.value = '';
+            } else {
+                els.prevWater.value = fmtWater(item.prevWater);
+                els.currWater.value = fmtWater(item.currWater);
+                els.prevElec.value = item.prevElec;
+                els.currElec.value = item.currElec;
+                els.periodLabel.value = item.date;
+            }
+
+            if (item.waterTariff) els.waterTariff.value = item.waterTariff;
+            if (item.elecTariff) els.elecTariff.value = item.elecTariff;
+
+            calculate();
+            saveLocalInputs();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`${t('toastLoaded')}: ${item.date}`);
+        };
+
+        // Удаление записи из истории
+        window.deleteEntry = function(id) {
+            historyData = historyData.filter(x => x.id !== id);
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+            renderHistory();
+            showToast(t('toastDeleted'));
+        };
+
+        // Сброс истории к исходным данным
+        function resetToDefaults() {
+            historyData = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+            els.waterTariff.value = '2.31';
+            els.elecTariff.value = '0.24';
+            els.prevWater.value = '1264.477';
+            els.currWater.value = '';
+            els.prevElec.value = '79440';
+            els.currElec.value = '';
+            els.periodLabel.value = getDefaultPeriodName();
+            saveLocalInputs();
+            calculate();
+            renderHistory();
+            showToast(t('toastReset'));
+        }
+
+        function saveLocalInputs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_INPUTS, JSON.stringify({
+                    waterTariff: els.waterTariff.value,
+                    elecTariff: els.elecTariff.value,
+                    prevWater: els.prevWater.value,
+                    currWater: els.currWater.value,
+                    prevElec: els.prevElec.value,
+                    currElec: els.currElec.value,
+                    periodLabel: els.periodLabel.value
+                }));
+            } catch (e) {}
+        }
+
+        // Слушатели событий
+        els.langRuBtn.addEventListener('click', () => setLanguage('ru'));
+        els.langEtBtn.addEventListener('click', () => setLanguage('et'));
+
+        [els.waterTariff, els.elecTariff, els.prevWater, els.currWater, els.prevElec, els.currElec, els.periodLabel].forEach(input => {
+            input.addEventListener('input', () => {
+                calculate();
+                saveLocalInputs();
+            });
+        });
+
+        els.copyBtn.addEventListener('click', copyMessage);
+        els.saveBtn.addEventListener('click', handleSaveRecord);
+        els.resetDemoBtn.addEventListener('click', resetToDefaults);
+
+        // Инициализация приложения
+        function initApp() {
+            setLanguage(currentLang);
+
+            try {
+                const localHist = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY));
+                historyData = (localHist && Array.isArray(localHist) && localHist.length > 0)
+                    ? localHist
+                    : JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+            } catch (e) {
+                historyData = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+            }
+
+            try {
+                const savedInputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS));
+                if (savedInputs) {
+                    els.waterTariff.value = savedInputs.waterTariff ?? '2.31';
+                    els.elecTariff.value = savedInputs.elecTariff ?? '0.24';
+                    els.prevWater.value = savedInputs.prevWater ?? '1264.477';
+                    els.currWater.value = savedInputs.currWater ?? '';
+                    els.prevElec.value = savedInputs.prevElec ?? '79440';
+                    els.currElec.value = savedInputs.currElec ?? '';
+                    els.periodLabel.value = savedInputs.periodLabel ?? getDefaultPeriodName();
+                } else {
+                    els.prevWater.value = '1264.477';
+                    els.prevElec.value = '79440';
+                    els.periodLabel.value = getDefaultPeriodName();
+                }
+            } catch (e) {
+                els.prevWater.value = '1264.477';
+                els.prevElec.value = '79440';
+                els.periodLabel.value = getDefaultPeriodName();
+            }
+
+            calculate();
+            renderHistory();
+        }
+
+        initApp();
+    </script>
+
+    <!-- Регистрация service worker: офлайн-режим и установка на экран -->
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            const hadController = Boolean(navigator.serviceWorker.controller);
+            let reloading = false;
+
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                // Новая версия заняла место старой — перезагружаемся один раз.
+                if (!hadController || reloading) return;
+                reloading = true;
+                location.reload();
+            });
+
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('sw.js');
+
+                    const promote = (worker) => {
+                        if (worker && navigator.serviceWorker.controller) {
+                            worker.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    };
+
+                    promote(registration.waiting);
+
+                    registration.addEventListener('updatefound', () => {
+                        const worker = registration.installing;
+                        if (!worker) return;
+                        worker.addEventListener('statechange', () => {
+                            if (worker.state === 'installed') promote(registration.waiting || worker);
+                        });
+                    });
+                } catch (error) {
+                    console.warn('Service worker не зарегистрирован:', error);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

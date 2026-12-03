@@ -1,0 +1,88 @@
+# Arved — installable PWA
+
+Mobile app build of the meter calculator for Tallinn. Tailwind and the
+Inter typeface are now compiled and self-hosted, so the app needs no CDN and runs
+fully offline after the first load.
+
+## Project layout
+
+```
+index.html            app markup + logic (unchanged except <head> and SW registration)
+manifest.json         install metadata, icons, colors
+sw.js                 service worker: precache + offline navigation
+css/app.css           compiled Tailwind output (committed, do not edit by hand)
+src/input.css         Tailwind source: font-face, base tweaks, @tailwind layers
+tailwind.config.js    design tokens (slate 850/900/950, Inter font stack)
+fonts/*.woff2         Inter variable font, 4 subsets, ~184 KB total
+icons/*.png           192/512 any + maskable, 180 apple-touch
+scripts/make-icons.py regenerates icons from the droplet mark
+```
+
+Keep every file at the same level as `sw.js`. All precache paths are relative to
+the service worker, so the app works from a domain root or from a subfolder — but
+only if the folder structure stays intact.
+
+## Quick start
+
+```bash
+npm install          # or: npm ci
+npm run build        # src/input.css -> css/app.css (minified)
+npm run serve        # http://localhost:4173
+```
+
+`npm run dev` rebuilds the CSS on save. The compiled `css/app.css` is committed,
+so you can deploy without running a build at all.
+
+## Deploy
+
+Any static host works: GitHub Pages, Netlify, Cloudflare Pages, Vercel, a VPS.
+
+- HTTPS is required for the service worker and for the install prompt.
+- No build step is needed on the host; upload the folder as-is.
+- Do not rename `sw.js` or move it into a subfolder unless you move `index.html`
+  with it.
+
+## Install on a phone
+
+- Android / Chrome: open the site, menu → "Install app" (or the in-page prompt).
+- iPhone / Safari: Share → "Add to Home Screen". iOS uses
+  `apple-touch-icon-180.png` and the `apple-mobile-web-app-*` meta tags.
+
+## Releasing an update
+
+The service worker answers from cache first, so a browser will keep showing the
+old files until the cache version changes:
+
+1. `npm run build`
+2. Bump `VERSION` at the top of `sw.js` (e.g. `arved-v1.0.1`).
+3. Deploy.
+
+`index.html` registers the worker, and when a new version takes over it reloads
+the page once so the fresh shell is shown. Old caches are deleted on activation.
+
+## Testing offline
+
+1. `npm run serve`, open the app, wait a second so the shell precaches.
+2. DevTools → Application → Service Workers → tick "Offline".
+3. Reload: the calculator, styles, font and saved readings all still work.
+
+Readings, tariffs and history live in `localStorage` under
+`tallinn_local_inputs_v2`, `tallinn_local_history_v2` and `tallinn_calc_lang_v2`.
+They stay on the device and survive app updates. Clearing site data erases them.
+
+## Wrapping it as an Android APK
+
+- PWABuilder: paste the deployed HTTPS URL, generate the Android package.
+- Capacitor: `npm i @capacitor/core @capacitor/cli @capacitor/android`,
+  `npx cap init`, `npx cap add android`, copy this folder to `www/`, then
+  `npx cap sync android`.
+
+Both routes reuse the same files. Since nothing loads from a CDN any more, the
+packaged app looks identical offline.
+
+## Regenerating icons
+
+```bash
+pip install cairosvg
+npm run icons
+```

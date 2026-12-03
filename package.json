@@ -1,0 +1,21 @@
+{
+  "name": "arved",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arved / Счётчики — Tallinn. Offline-first PWA for water and electricity meter readings.",
+  "scripts": {
+    "build": "tailwindcss -i ./src/input.css -o ./css/app.css --minify",
+    "dev": "tailwindcss -i ./src/input.css -o ./css/app.css --watch",
+    "serve": "python3 -m http.server 4173",
+    "icons": "python3 ./scripts/make-icons.py"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Safari versions",
+    "last 2 Firefox versions",
+    "iOS >= 15"
+  ]
+}
