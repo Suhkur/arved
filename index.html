@@ -281,12 +281,12 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="baseWater" class="block text-xs text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="baseWater">Вода (м³)</label>
-                    <input type="number" inputmode="decimal" id="baseWater" step="0.001"
+                    <input type="number" inputmode="decimal" id="baseWater" step="0.001" placeholder="0.000"
                         class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-cyan-600 dark:focus:border-cyan-400 focus:ring-1 focus:ring-cyan-500 dark:focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-mono text-base font-semibold transition outline-none">
                 </div>
                 <div>
                     <label for="baseElec" class="block text-xs text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
-                    <input type="number" inputmode="decimal" id="baseElec" step="1"
+                    <input type="number" inputmode="decimal" id="baseElec" step="1" placeholder="0"
                         class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-amber-600 dark:focus:border-amber-400 focus:ring-1 focus:ring-amber-500 dark:focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-mono text-base font-semibold transition outline-none">
                 </div>
             </div>
@@ -454,8 +454,9 @@
             return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
         }
 
-        // Показания счётчиков на момент заселения — точка отсчёта
-        const BASE_DEFAULTS = { water: 1249.263, elec: 78597 };
+        // Показания счётчиков на момент заселения — точка отсчёта.
+        // По умолчанию пусто: пользователь вводит свои значения из акта.
+        const BASE_DEFAULTS = { water: 0, elec: 0 };
         const STORAGE_KEY_BASE = 'tallinn_local_base_v3';
 
         // DOM-элементы
@@ -683,6 +684,30 @@
             };
         }
 
+        // Пока предыдущее показание повторяет базовое, держим их синхронными
+        const baseMirror = { water: '', elec: '' };
+
+        function syncBaseMirror() {
+            baseMirror.water = els.baseWater.value;
+            baseMirror.elec = els.baseElec.value;
+        }
+
+        function handleBaseInput(kind) {
+            const baseEl = kind === 'water' ? els.baseWater : els.baseElec;
+            const prevEl = kind === 'water' ? els.prevWater : els.prevElec;
+            const mirrored = prevEl.value.trim() === '' || prevEl.value === baseMirror[kind];
+
+            if (mirrored) {
+                const parsed = parseFloat(baseEl.value);
+                prevEl.value = isNaN(parsed) ? '' : (kind === 'water' ? fmtWater(parsed) : String(Math.round(parsed)));
+            }
+
+            baseMirror[kind] = baseEl.value;
+            saveLocalBase();
+            saveLocalInputs();
+            calculate();
+        }
+
         function saveLocalBase() {
             try {
                 localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify({
@@ -702,10 +727,10 @@
             const sinceWater = isNaN(waterNow) ? NaN : waterNow - base.water;
             const sinceElec = isNaN(elecNow) ? NaN : elecNow - base.elec;
 
-            els.sinceWater.textContent = sinceWater >= 0
+            els.sinceWater.textContent = (base.water > 0 && sinceWater >= 0)
                 ? `${fmtWater(sinceWater)} m³`
                 : t('noData');
-            els.sinceElec.textContent = sinceElec >= 0
+            els.sinceElec.textContent = (base.elec > 0 && sinceElec >= 0)
                 ? `${Math.round(sinceElec)} kWh`
                 : t('noData');
         }
@@ -911,6 +936,7 @@
                         ${t('emptyHistory')}
                     </div>
                 `;
+                renderChart();
                 return;
             }
 
@@ -1029,13 +1055,14 @@
 
             els.waterTariff.value = '2.31';
             els.elecTariff.value = '0.24';
-            els.baseWater.value = String(BASE_DEFAULTS.water);
-            els.baseElec.value = String(BASE_DEFAULTS.elec);
-            els.prevWater.value = fmtWater(BASE_DEFAULTS.water);
+            els.baseWater.value = '';
+            els.baseElec.value = '';
+            els.prevWater.value = '';
             els.currWater.value = '';
-            els.prevElec.value = String(BASE_DEFAULTS.elec);
+            els.prevElec.value = '';
             els.currElec.value = '';
             els.periodLabel.value = getDefaultPeriodName();
+            syncBaseMirror();
             saveLocalBase();
             saveLocalInputs();
             calculate();
@@ -1071,12 +1098,8 @@
             applyTheme(isDarkTheme() ? 'light' : 'dark', true);
         });
 
-        [els.baseWater, els.baseElec].forEach(input => {
-            input.addEventListener('input', () => {
-                saveLocalBase();
-                calculate();
-            });
-        });
+        els.baseWater.addEventListener('input', () => handleBaseInput('water'));
+        els.baseElec.addEventListener('input', () => handleBaseInput('elec'));
 
         [els.waterTariff, els.elecTariff, els.prevWater, els.currWater, els.prevElec, els.currElec, els.periodLabel].forEach(input => {
             input.addEventListener('input', () => {
@@ -1134,27 +1157,28 @@
                 }
             } catch (e) {}
 
-            els.baseWater.value = String(base.water);
-            els.baseElec.value = String(base.elec);
+            els.baseWater.value = base.water > 0 ? String(base.water) : '';
+            els.baseElec.value = base.elec > 0 ? String(base.elec) : '';
+            syncBaseMirror();
 
             try {
                 const savedInputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS));
                 if (savedInputs) {
                     els.waterTariff.value = savedInputs.waterTariff ?? '2.31';
                     els.elecTariff.value = savedInputs.elecTariff ?? '0.24';
-                    els.prevWater.value = savedInputs.prevWater ?? fmtWater(base.water);
+                    els.prevWater.value = savedInputs.prevWater ?? (base.water > 0 ? fmtWater(base.water) : '');
                     els.currWater.value = savedInputs.currWater ?? '';
-                    els.prevElec.value = savedInputs.prevElec ?? String(base.elec);
+                    els.prevElec.value = savedInputs.prevElec ?? (base.elec > 0 ? String(base.elec) : '');
                     els.currElec.value = savedInputs.currElec ?? '';
                     els.periodLabel.value = savedInputs.periodLabel ?? getDefaultPeriodName();
                 } else {
-                    els.prevWater.value = fmtWater(base.water);
-                    els.prevElec.value = String(base.elec);
+                    els.prevWater.value = base.water > 0 ? fmtWater(base.water) : '';
+                    els.prevElec.value = base.elec > 0 ? String(base.elec) : '';
                     els.periodLabel.value = getDefaultPeriodName();
                 }
             } catch (e) {
-                els.prevWater.value = fmtWater(base.water);
-                els.prevElec.value = String(base.elec);
+                els.prevWater.value = base.water > 0 ? fmtWater(base.water) : '';
+                els.prevElec.value = base.elec > 0 ? String(base.elec) : '';
                 els.periodLabel.value = getDefaultPeriodName();
             }
 

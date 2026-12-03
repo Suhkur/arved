@@ -8,8 +8,9 @@ fully offline after the first load.
 
 - Two meters (cold water in m³, electricity in kWh) with editable tariffs.
 - "Readings at move-in" card: the base values the meters showed when the flat was
-  taken over (1249.263 m³ and 78597 kWh by default), editable and used as the
-  starting point for the first period plus a running "since move-in" total.
+  taken over. They ship empty — you type them once from your handover act — and
+  while the previous reading still mirrors the base, editing the base updates it
+  too. The card also shows a running "since move-in" total.
 - No demo history is shipped: a fresh install starts with an empty history list.
 - Live totals, and a trend line showing the change against the last saved period.
 - Saving a reading moves the current value into the previous field and advances the
