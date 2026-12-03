@@ -19,53 +19,82 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 
+    <!-- Тема до первой отрисовки, чтобы не мигало белым -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('tallinn_local_theme_v3');
+                if (saved === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
     <!-- Скомпилированный Tailwind + локальный шрифт Inter (собирается: npm run build) -->
     <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 pb-14">
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-900 dark:selection:text-emerald-200 pb-14">
 
     <div class="max-w-3xl mx-auto px-4 pt-6 sm:pt-10 space-y-6">
         
         <!-- Шапка приложения и настройки тарифов -->
-        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg backdrop-blur-sm">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg backdrop-blur-sm">
             <div class="flex items-start justify-between gap-3 w-full sm:w-auto">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                         <span data-i18n="appTitle">Счётчики и расчёт</span>
                     </h1>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Tallinn</p>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">Tallinn</p>
                 </div>
 
+                <div class="flex items-center gap-2 shrink-0">
                 <!-- Переключатель языка RU / ET -->
-                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+                <div class="flex items-center bg-white dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
                     <button type="button" id="langRuBtn"
                         class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-500 text-slate-950">
                         RU
                     </button>
                     <button type="button" id="langEtBtn"
-                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white">
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                         ET
                     </button>
+                </div>
+
+                <!-- Переключатель темы -->
+                <button type="button" id="themeBtn" aria-label="Светлая тема" title="Светлая тема"
+                    class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:focus-visible:ring-emerald-400">
+                    <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                    <svg id="themeIconSun" class="hidden w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </button>
                 </div>
             </div>
 
             <!-- Блок тарифов с быстрым редактированием -->
-            <div class="flex items-center justify-between sm:justify-start gap-3 bg-slate-950/80 p-3 rounded-xl border border-slate-800/90">
+            <div class="flex items-center justify-between sm:justify-start gap-3 bg-slate-100 dark:bg-slate-950/80 p-3 rounded-xl border border-slate-200 dark:border-slate-800/90">
                 <div class="flex flex-col">
-                    <label for="waterTariff" class="text-[11px] font-medium text-cyan-400 uppercase tracking-wider flex items-center gap-1">
+                    <label for="waterTariff" class="text-[11px] font-medium text-cyan-700 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-1">
                         <span data-i18n="waterTariffLabel">Вода (€/м³)</span>
                     </label>
                     <input type="number" inputmode="decimal" id="waterTariff" step="0.001" min="0" value="2.31"
-                        class="w-24 bg-slate-900/80 border border-slate-800 text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-lg px-2 py-1 mt-1 transition">
+                        class="w-24 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-cyan-600 dark:focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 dark:focus:ring-cyan-500 rounded-lg px-2 py-1 mt-1 transition">
                 </div>
-                <div class="h-10 w-px bg-slate-800"></div>
+                <div class="h-10 w-px bg-slate-200 dark:bg-slate-800"></div>
                 <div class="flex flex-col">
-                    <label for="elecTariff" class="text-[11px] font-medium text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                    <label for="elecTariff" class="text-[11px] font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1">
                         <span data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
                     </label>
                     <input type="number" inputmode="decimal" id="elecTariff" step="0.001" min="0" value="0.24"
-                        class="w-24 bg-slate-900/80 border border-slate-800 text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-lg px-2 py-1 mt-1 transition">
+                        class="w-24 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-amber-600 dark:focus:border-amber-500 focus:ring-1 focus:ring-amber-500 dark:focus:ring-amber-500 rounded-lg px-2 py-1 mt-1 transition">
                 </div>
             </div>
         </header>
@@ -74,117 +103,117 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             
             <!-- Карточка: Холодная вода -->
-            <section class="bg-slate-900/80 border border-slate-800 hover:border-cyan-500/30 transition-colors rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <section class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-cyan-300 dark:hover:border-cyan-500/30 transition-colors rounded-2xl p-5 shadow-lg flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                            <div class="p-2 rounded-xl bg-cyan-100 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
                                 <!-- Иконка капли (SVG) -->
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.5c-4.142 0-7.5-3.358-7.5-7.5 0-4.636 6.326-10.67 7.12-11.404a.56.56 0 01.76 0C13.174 3.33 19.5 9.364 19.5 14c0 4.142-3.358 7.5-7.5 7.5z"/>
                                 </svg>
                             </div>
-                            <h2 class="font-semibold text-lg text-white" data-i18n="coldWater">Холодная вода</h2>
+                            <h2 class="font-semibold text-lg text-slate-900 dark:text-white" data-i18n="coldWater">Холодная вода</h2>
                         </div>
-                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">m³</span>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">m³</span>
                     </div>
 
                     <div class="space-y-3.5">
                         <div>
-                            <label for="prevWater" class="block text-xs font-medium text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
+                            <label for="prevWater" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
                             <input type="number" inputmode="decimal" id="prevWater" step="0.001" placeholder="0000.000"
-                                class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono text-base transition outline-none">
+                                class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-cyan-600 dark:focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 dark:focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 text-slate-800 dark:text-slate-200 font-mono text-base transition outline-none">
                         </div>
                         <div>
-                            <label for="currWater" class="block text-xs font-medium text-cyan-400 mb-1" data-i18n="currReading">Текущее показание</label>
+                            <label for="currWater" class="block text-xs font-medium text-cyan-700 dark:text-cyan-400 mb-1" data-i18n="currReading">Текущее показание</label>
                             <input type="number" inputmode="decimal" id="currWater" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
-                                class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-lg font-semibold transition outline-none">
+                                class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-cyan-600 dark:focus:border-cyan-400 focus:ring-1 focus:ring-cyan-500 dark:focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-mono text-lg font-semibold transition outline-none">
                         </div>
                     </div>
                 </div>
 
                 <!-- Ошибка валидации воды -->
-                <p id="waterError" class="hidden text-xs text-rose-400 mt-3 flex items-center gap-1.5">
+                <p id="waterError" class="hidden text-xs text-rose-600 dark:text-rose-400 mt-3 flex items-center gap-1.5">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     <span data-i18n="valError">Текущее значение меньше предыдущего</span>
                 </p>
 
                 <!-- Итог по воде -->
-                <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-baseline justify-between">
+                <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex items-baseline justify-between">
                     <div>
-                        <span class="text-xs text-slate-400 block" data-i18n="consumption">Расход</span>
-                        <span id="waterDiff" class="font-mono font-semibold text-cyan-400 text-base">0.000 m³</span>
-                        <span id="waterTrend" class="hidden text-[11px] text-slate-500 mt-1 block"></span>
+                        <span class="text-xs text-slate-600 dark:text-slate-400 block" data-i18n="consumption">Расход</span>
+                        <span id="waterDiff" class="font-mono font-semibold text-cyan-700 dark:text-cyan-400 text-base">0.000 m³</span>
+                        <span id="waterTrend" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1 block"></span>
                     </div>
                     <div class="text-right">
-                        <span class="text-xs text-slate-400 block" data-i18n="amount">Сумма</span>
-                        <span id="waterCost" class="font-bold text-white text-xl">0.00 €</span>
+                        <span class="text-xs text-slate-600 dark:text-slate-400 block" data-i18n="amount">Сумма</span>
+                        <span id="waterCost" class="font-bold text-slate-900 dark:text-white text-xl">0.00 €</span>
                     </div>
                 </div>
             </section>
 
             <!-- Карточка: Электричество -->
-            <section class="bg-slate-900/80 border border-slate-800 hover:border-amber-500/30 transition-colors rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <section class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-500/30 transition-colors rounded-2xl p-5 shadow-lg flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            <div class="p-2 rounded-xl bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
                                 <!-- Иконка молнии (SVG) -->
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                                 </svg>
                             </div>
-                            <h2 class="font-semibold text-lg text-white" data-i18n="electricity">Электричество</h2>
+                            <h2 class="font-semibold text-lg text-slate-900 dark:text-white" data-i18n="electricity">Электричество</h2>
                         </div>
-                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">kWh</span>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">kWh</span>
                     </div>
 
                     <div class="space-y-3.5">
                         <div>
-                            <label for="prevElec" class="block text-xs font-medium text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
+                            <label for="prevElec" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
                             <input type="number" inputmode="decimal" id="prevElec" step="1" placeholder="00000"
-                                class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono text-base transition outline-none">
+                                class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-amber-600 dark:focus:border-amber-500 focus:ring-1 focus:ring-amber-500 dark:focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-slate-800 dark:text-slate-200 font-mono text-base transition outline-none">
                         </div>
                         <div>
-                            <label for="currElec" class="block text-xs font-medium text-amber-400 mb-1" data-i18n="currReading">Текущее показание</label>
+                            <label for="currElec" class="block text-xs font-medium text-amber-700 dark:text-amber-400 mb-1" data-i18n="currReading">Текущее показание</label>
                             <input type="number" inputmode="decimal" id="currElec" step="1" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
-                                class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-lg font-semibold transition outline-none">
+                                class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-amber-600 dark:focus:border-amber-400 focus:ring-1 focus:ring-amber-500 dark:focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-mono text-lg font-semibold transition outline-none">
                         </div>
                     </div>
                 </div>
 
                 <!-- Ошибка валидации электричества -->
-                <p id="elecError" class="hidden text-xs text-rose-400 mt-3 flex items-center gap-1.5">
+                <p id="elecError" class="hidden text-xs text-rose-600 dark:text-rose-400 mt-3 flex items-center gap-1.5">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     <span data-i18n="valError">Текущее значение меньше предыдущего</span>
                 </p>
 
                 <!-- Итог по электричеству -->
-                <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-baseline justify-between">
+                <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex items-baseline justify-between">
                     <div>
-                        <span class="text-xs text-slate-400 block" data-i18n="consumption">Расход</span>
-                        <span id="elecDiff" class="font-mono font-semibold text-amber-400 text-base">0 kWh</span>
-                        <span id="elecTrend" class="hidden text-[11px] text-slate-500 mt-1 block"></span>
+                        <span class="text-xs text-slate-600 dark:text-slate-400 block" data-i18n="consumption">Расход</span>
+                        <span id="elecDiff" class="font-mono font-semibold text-amber-700 dark:text-amber-400 text-base">0 kWh</span>
+                        <span id="elecTrend" class="hidden text-[11px] text-slate-500 dark:text-slate-400 mt-1 block"></span>
                     </div>
                     <div class="text-right">
-                        <span class="text-xs text-slate-400 block" data-i18n="amount">Сумма</span>
-                        <span id="elecCost" class="font-bold text-white text-xl">0.00 €</span>
+                        <span class="text-xs text-slate-600 dark:text-slate-400 block" data-i18n="amount">Сумма</span>
+                        <span id="elecCost" class="font-bold text-slate-900 dark:text-white text-xl">0.00 €</span>
                     </div>
                 </div>
             </section>
         </div>
 
         <!-- Итоговая панель и действия -->
-        <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <section class="bg-gradient-to-br from-white dark:from-slate-900 via-white dark:via-slate-900 to-emerald-50 dark:to-emerald-950/30 border border-emerald-300 dark:border-emerald-500/30 rounded-2xl p-5 sm:p-6 shadow-xl">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400" data-i18n="totalToPay">Итого к оплате</span>
-                    <div id="totalCost" class="text-3xl sm:text-4xl font-bold text-white tracking-tight mt-1">0.00 €</div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400" data-i18n="totalToPay">Итого к оплате</span>
+                    <div id="totalCost" class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">0.00 €</div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                     <input type="text" id="periodLabel" placeholder="Период (напр. Декабрь 2026)" data-i18n-placeholder="periodPlaceholder"
-                        class="bg-slate-950/90 border border-slate-700 focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition">
+                        class="bg-white dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700 focus:border-emerald-600 dark:focus:border-emerald-400 focus:ring-1 focus:ring-emerald-500 dark:focus:ring-emerald-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none transition">
 
                     <button id="saveBtn" type="button"
                         class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap">
@@ -196,16 +225,23 @@
                 </div>
             </div>
 
+            <div id="sanityWarn" role="status"
+                class="hidden mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-100 dark:bg-amber-500/10 px-3.5 py-3 text-xs text-amber-800 dark:text-amber-300">
+                <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <span id="sanityText"></span>
+            </div>
         </section>
 
         <!-- История расчётов -->
-        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <section class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="font-semibold text-base sm:text-lg text-white" data-i18n="historyTitle">История показаний</h2>
-                    <p class="text-xs text-slate-500 mt-0.5" data-i18n="historyHint">Нажмите ↻ чтобы загрузить запись в калькулятор</p>
+                    <h2 class="font-semibold text-base sm:text-lg text-slate-900 dark:text-white" data-i18n="historyTitle">История показаний</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="historyHint">Нажмите ↻ чтобы загрузить запись в калькулятор</p>
                 </div>
-                <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs text-slate-500 hover:text-slate-300 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-800/60">
+                <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60">
                     Сбросить к начальным
                 </button>
             </div>
@@ -215,37 +251,57 @@
             </div>
         </section>
 
+        <!-- График по месяцам -->
+        <section id="chartSection" class="hidden bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="font-semibold text-base sm:text-lg text-slate-900 dark:text-white" data-i18n="chartTitle">Расход по месяцам</h2>
+                <div class="flex items-center bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0">
+                    <button type="button" data-metric="total" class="chart-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">€</button>
+                    <button type="button" data-metric="water" class="chart-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">m³</button>
+                    <button type="button" data-metric="elec" class="chart-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">kWh</button>
+                </div>
+            </div>
+
+            <div id="chartBars" class="flex items-end gap-1.5 h-32"></div>
+            <div id="chartAxis" class="flex gap-1.5 mt-2"></div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-baseline gap-x-2 text-xs">
+                <span class="text-slate-500 dark:text-slate-400" data-i18n="chartSum">Всего за периоды</span>
+                <span id="chartTotal" class="font-mono font-semibold text-slate-900 dark:text-white">—</span>
+            </div>
+        </section>
+
         <!-- Показания при заселении -->
-        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <section class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg">
             <div class="mb-4">
-                <h2 class="font-semibold text-base sm:text-lg text-white" data-i18n="baseTitle">Показания при заселении</h2>
-                <p class="text-xs text-slate-500 mt-0.5" data-i18n="baseHint">Точка отсчёта для расхода с момента заселения</p>
+                <h2 class="font-semibold text-base sm:text-lg text-slate-900 dark:text-white" data-i18n="baseTitle">Показания при заселении</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="baseHint">Точка отсчёта для расхода с момента заселения</p>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label for="baseWater" class="block text-xs text-slate-400 mb-1.5" data-i18n="baseWater">Вода (м³)</label>
+                    <label for="baseWater" class="block text-xs text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="baseWater">Вода (м³)</label>
                     <input type="number" inputmode="decimal" id="baseWater" step="0.001"
-                        class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-base font-semibold transition outline-none">
+                        class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-cyan-600 dark:focus:border-cyan-400 focus:ring-1 focus:ring-cyan-500 dark:focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-mono text-base font-semibold transition outline-none">
                 </div>
                 <div>
-                    <label for="baseElec" class="block text-xs text-slate-400 mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
+                    <label for="baseElec" class="block text-xs text-slate-600 dark:text-slate-400 mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
                     <input type="number" inputmode="decimal" id="baseElec" step="1"
-                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-base font-semibold transition outline-none">
+                        class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-amber-600 dark:focus:border-amber-400 focus:ring-1 focus:ring-amber-500 dark:focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-slate-900 dark:text-white font-mono text-base font-semibold transition outline-none">
                 </div>
             </div>
 
-            <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
-                <span class="text-slate-500" data-i18n="sinceMoveIn">С заселения</span>
-                <span id="sinceWater" class="font-mono font-medium text-cyan-400">—</span>
-                <span id="sinceElec" class="font-mono font-medium text-amber-400">—</span>
+            <div class="mt-4 pt-3.5 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+                <span class="text-slate-500 dark:text-slate-400" data-i18n="sinceMoveIn">С заселения</span>
+                <span id="sinceWater" class="font-mono font-medium text-cyan-700 dark:text-cyan-400">—</span>
+                <span id="sinceElec" class="font-mono font-medium text-amber-700 dark:text-amber-400">—</span>
             </div>
         </section>
 
         <!-- Подсказка как добавить на главный экран телефона -->
-        <section class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+        <section class="bg-white/70 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
             <div class="flex items-center gap-3">
-                <div class="p-2 rounded-xl bg-slate-800 text-emerald-400 shrink-0">
+                <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                     </svg>
@@ -260,26 +316,26 @@
 
     <!-- Подтверждение сброса -->
     <div id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle"
-        class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-5">
-        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl">
-            <h2 id="resetModalTitle" class="font-semibold text-base text-white" data-i18n="resetConfirmTitle">Сбросить данные?</h2>
-            <p class="text-sm text-slate-400 mt-2 leading-relaxed" data-i18n="resetConfirmBody">История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.</p>
+        class="hidden fixed inset-0 z-50 bg-slate-900/30 dark:bg-slate-950/80 backdrop-blur-sm items-center justify-center p-5">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-2xl">
+            <h2 id="resetModalTitle" class="font-semibold text-base text-slate-900 dark:text-white" data-i18n="resetConfirmTitle">Сбросить данные?</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed" data-i18n="resetConfirmBody">История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.</p>
             <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                 <button id="resetCancelBtn" type="button" data-i18n="cancelBtn"
-                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">Отмена</button>
+                    class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-medium transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:focus-visible:ring-emerald-400">Отмена</button>
                 <button id="resetConfirmBtn" type="button" data-i18n="confirmResetBtn"
-                    class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 active:bg-rose-600 text-white text-sm font-semibold transition shadow-lg shadow-rose-500/20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300">Сбросить</button>
+                    class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 active:bg-rose-600 text-slate-900 dark:text-white text-sm font-semibold transition shadow-lg shadow-rose-500/20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:focus-visible:ring-rose-300">Сбросить</button>
             </div>
         </div>
     </div>
 
     <!-- Уведомление (Toast) -->
     <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 inset-x-5 sm:inset-x-auto sm:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+        <div class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
             <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="toastText">Сохранено</span>
             <button id="toastAction" type="button"
-                class="hidden pointer-events-auto ml-auto -mr-1 py-1.5 px-2 rounded-md text-emerald-400 hover:text-emerald-300 font-semibold text-xs uppercase tracking-wide cursor-pointer">Вернуть</button>
+                class="hidden pointer-events-auto ml-auto -mr-1 py-1.5 px-2 rounded-md text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold text-xs uppercase tracking-wide cursor-pointer">Вернуть</button>
         </div>
     </div>
 
@@ -313,6 +369,8 @@
                 resetConfirmTitle: 'Сбросить данные?',
                 resetConfirmBody: 'История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.',
                 cancelBtn: 'Отмена',
+                themeToLight: 'Светлая тема',
+                themeToDark: 'Тёмная тема',
                 confirmResetBtn: 'Сбросить',
                 restoreShort: 'Загрузить',
                 deleteShort: 'Удалить',
@@ -322,6 +380,10 @@
                 baseWater: 'Вода (м³)',
                 baseElec: 'Электричество (kWh)',
                 sinceMoveIn: 'С заселения',
+                chartTitle: 'Расход по месяцам',
+                chartSum: 'Всего за периоды',
+                sanityPrefix: 'Проверьте показание:',
+                sanityTimes: 'к прошлому периоду',
                 noData: '—',
                 pwaTip: 'Чтобы добавить на главный экран: откройте меню браузера (⋮ или «Поделиться») → «Добавить на гл. экран».',
                 toastFillAll: 'Заполните все текущие показания',
@@ -357,6 +419,8 @@
                 resetConfirmTitle: 'Kas taastada algandmed?',
                 resetConfirmBody: 'Näitude ajalugu kustutatakse ja näidud taastatakse sissekolimise väärtustele. Seda ei saa tagasi võtta.',
                 cancelBtn: 'Tühista',
+                themeToLight: 'Valge teema',
+                themeToDark: 'Tume teema',
                 confirmResetBtn: 'Taasta',
                 restoreShort: 'Laadi',
                 deleteShort: 'Kustuta',
@@ -366,6 +430,10 @@
                 baseWater: 'Vesi (m³)',
                 baseElec: 'Elekter (kWh)',
                 sinceMoveIn: 'Sissekolimisest',
+                chartTitle: 'Tarbimine kuude kaupa',
+                chartSum: 'Kokku perioodide eest',
+                sanityPrefix: 'Kontrolli näitu:',
+                sanityTimes: 'eelmise perioodiga võrreldes',
                 noData: '—',
                 pwaTip: 'Avakuvale lisamiseks: ava brauseri menüü (⋮ või «Jaga») → «Lisa avakuvale».',
                 toastFillAll: 'Täida kõik praegused näidud',
@@ -406,6 +474,12 @@
             waterCost: document.getElementById('waterCost'),
             elecDiff: document.getElementById('elecDiff'),
             elecCost: document.getElementById('elecCost'),
+            sanityWarn: document.getElementById('sanityWarn'),
+            sanityText: document.getElementById('sanityText'),
+            chartSection: document.getElementById('chartSection'),
+            chartBars: document.getElementById('chartBars'),
+            chartAxis: document.getElementById('chartAxis'),
+            chartTotal: document.getElementById('chartTotal'),
             baseWater: document.getElementById('baseWater'),
             baseElec: document.getElementById('baseElec'),
             sinceWater: document.getElementById('sinceWater'),
@@ -416,6 +490,9 @@
             periodLabel: document.getElementById('periodLabel'),
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
+            themeBtn: document.getElementById('themeBtn'),
+            themeIconMoon: document.getElementById('themeIconMoon'),
+            themeIconSun: document.getElementById('themeIconSun'),
             resetDemoBtn: document.getElementById('resetDemoBtn'),
             resetModal: document.getElementById('resetModal'),
             resetCancelBtn: document.getElementById('resetCancelBtn'),
@@ -429,6 +506,34 @@
 
         let historyData = [];
 
+        // Тема оформления
+        const THEME_KEY = 'tallinn_local_theme_v3';
+
+        function isDarkTheme() {
+            return document.documentElement.classList.contains('dark');
+        }
+
+        function applyTheme(theme, persist) {
+            const dark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', dark);
+
+            els.themeIconMoon.classList.toggle('hidden', !dark);
+            els.themeIconSun.classList.toggle('hidden', dark);
+
+            const label = t(dark ? 'themeToLight' : 'themeToDark');
+            els.themeBtn.setAttribute('aria-label', label);
+            els.themeBtn.title = label;
+
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', dark ? '#090d16' : '#f1f5f9');
+
+            if (persist) {
+                try {
+                    localStorage.setItem(THEME_KEY, theme);
+                } catch (e) {}
+            }
+        }
+
         // Переключение языка интерфейса
         function setLanguage(lang) {
             currentLang = lang === 'et' ? 'et' : 'ru';
@@ -437,10 +542,10 @@
 
             if (currentLang === 'ru') {
                 els.langRuBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-500 text-slate-950';
-                els.langEtBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white';
+                els.langEtBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
             } else {
                 els.langEtBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-emerald-500 text-slate-950';
-                els.langRuBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-400 hover:text-white';
+                els.langRuBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
             }
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -455,6 +560,7 @@
 
             renderHistory();
             calculate();
+            applyTheme(isDarkTheme() ? 'dark' : 'light', false);
         }
 
         // Показ всплывающего уведомления
@@ -464,7 +570,7 @@
         function showToast(message, isError = false, action = null) {
             clearTimeout(toastTimeout);
             els.toastText.textContent = message;
-            els.toastDot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+            els.toastDot.className = `w-2 h-2 rounded-full shrink-0 ${isError ?'bg-rose-400' : 'bg-emerald-400'}`;
 
             if (action) {
                 els.toastAction.textContent = action.label;
@@ -523,7 +629,7 @@
 
             el.textContent = text;
             el.classList.remove('hidden');
-            el.className = `block mt-1 text-[11px] ${isUp ? 'text-rose-400' : 'text-emerald-400'}`;
+            el.className = `block mt-1 text-[11px] ${isUp ?'text-rose-400' : 'text-emerald-400'}`;
         }
 
         // Получение названия текущего месяца на выбранном языке
@@ -531,6 +637,40 @@
             const months = t('months');
             const now = new Date();
             return `${months[now.getMonth()]} ${now.getFullYear()}`;
+        }
+
+        // Предупреждение о подозрительно большом расходе
+        function checkSanity(waterDiff, elecDiff) {
+            const last = historyData.find(x => x.waterDiff > 0);
+            const items = [];
+
+            const rules = [
+                { diff: waterDiff, prev: last ? Number(last.waterDiff) : 0, hard: 200, unit: 'm³', name: t('coldWater'), hardUnit: (v) => `${fmtWater(v)} m³` },
+                { diff: elecDiff, prev: last ? Number(last.elecDiff) : 0, hard: 5000, unit: 'kWh', name: t('electricity'), hardUnit: (v) => `${Math.round(v)} kWh` }
+            ];
+
+            rules.forEach(rule => {
+                if (!rule.diff || rule.diff <= 0) return;
+
+                const factor = rule.prev > 0 ? rule.diff / rule.prev : 0;
+                const jumped = rule.prev > 0 && factor >= 3;
+                const huge = rule.diff >= rule.hard;
+
+                if (jumped) {
+                    items.push(`${rule.name}: ×${factor.toFixed(1)} ${t('sanityTimes')}`);
+                } else if (huge) {
+                    items.push(`${rule.name}: ${rule.hardUnit(rule.diff)}`);
+                }
+            });
+
+            if (items.length === 0) {
+                els.sanityWarn.classList.add('hidden');
+                els.sanityText.textContent = '';
+                return;
+            }
+
+            els.sanityText.textContent = `${t('sanityPrefix')} ${items.join(' · ')}`;
+            els.sanityWarn.classList.remove('hidden');
         }
 
         // Показания при заселении
@@ -641,6 +781,7 @@
             els.totalCost.textContent = `${fmtMoney(total)} €`;
 
             updateSinceMoveIn(pWater, cWater, pElec, cElec);
+            checkSanity(waterDiff, elecDiff);
 
             const lastPeriod = historyData.find(x => x.waterDiff > 0);
             renderTrend(els.waterTrend, waterDiff, lastPeriod ? lastPeriod.waterDiff : 0);
@@ -703,11 +844,70 @@
             showToast(t('toastSaved'));
         }
 
+        // График расхода по периодам
+        const CHART_METRICS = {
+            total: { field: 'total', unit: '€', format: (v) => `${fmtMoney(v)} €`, axis: (v) => fmtMoney(v) },
+            water: { field: 'waterDiff', unit: 'm³', format: (v) => `${fmtWater(v)} m³`, axis: (v) => fmtWater(v) },
+            elec: { field: 'elecDiff', unit: 'kWh', format: (v) => `${Math.round(v)} kWh`, axis: (v) => String(Math.round(v)) }
+        };
+        let chartMetric = 'total';
+
+        function chartLabel(date) {
+            const full = String(date || '');
+            const m = full.match(/^([^\s]+)\s+(\d{4})$/);
+            if (m) return `${m[1].slice(0, 3)} ${m[2].slice(2)}`;
+            return full.slice(0, 6);
+        }
+
+        function updateChartTabs() {
+            document.querySelectorAll('.chart-tab').forEach(tab => {
+                const active = tab.dataset.metric === chartMetric;
+                tab.className = 'chart-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ' +
+                    (active
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white');
+            });
+        }
+
+        function renderChart() {
+            const entries = historyData.slice().reverse().slice(-12);
+
+            if (entries.length === 0) {
+                els.chartSection.classList.add('hidden');
+                return;
+            }
+
+            els.chartSection.classList.remove('hidden');
+
+            const metric = CHART_METRICS[chartMetric];
+            const values = entries.map(item => Math.max(0, Number(item[metric.field]) || 0));
+            const max = Math.max(...values, 0);
+            const sum = values.reduce((a, b) => a + b, 0);
+
+            els.chartBars.innerHTML = entries.map((item, i) => {
+                const value = values[i];
+                const height = max > 0 ? Math.max(2, Math.round((value / max) * 88)) : 2;
+                return `
+                    <div class="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-1" title="${chartLabel(item.date)} · ${metric.format(value)}">
+                        <span class="text-[9px] leading-none text-slate-500 dark:text-slate-400 truncate w-full text-center">${value > 0 ? metric.axis(value) : ''}</span>
+                        <div class="w-full rounded-t-md bg-emerald-500/80 dark:bg-emerald-400/70" style="height:${height}px"></div>
+                    </div>
+                `;
+            }).join('');
+
+            els.chartAxis.innerHTML = entries.map(item =>
+                `<span class="flex-1 min-w-0 text-[9px] text-center text-slate-500 dark:text-slate-400 truncate">${chartLabel(item.date)}</span>`
+            ).join('');
+
+            els.chartTotal.textContent = metric.format(sum);
+            updateChartTabs();
+        }
+
         // Отрисовка истории карточками
         function renderHistory() {
             if (historyData.length === 0) {
                 els.historyList.innerHTML = `
-                    <div class="rounded-xl border border-dashed border-slate-800 py-8 text-center text-slate-500 text-sm">
+                    <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-8 text-center text-slate-500 dark:text-slate-400 text-sm">
                         ${t('emptyHistory')}
                     </div>
                 `;
@@ -715,42 +915,42 @@
             }
 
             els.historyList.innerHTML = historyData.map(item => {
-                const waterInfo = `<span class="font-mono text-[11px] text-slate-400 block truncate">${fmtWater(item.prevWater)} → <span class="text-slate-200">${fmtWater(item.currWater)}</span></span>
-                       <span class="text-cyan-400 font-medium">+${fmtWater(item.waterDiff)} m³</span>`;
+                const waterInfo = `<span class="font-mono text-[11px] text-slate-600 dark:text-slate-400 block truncate">${fmtWater(item.prevWater)} → <span class="text-slate-800 dark:text-slate-200">${fmtWater(item.currWater)}</span></span>
+                       <span class="text-cyan-700 dark:text-cyan-400 font-medium">+${fmtWater(item.waterDiff)} m³</span>`;
 
-                const elecInfo = `<span class="font-mono text-[11px] text-slate-400 block truncate">${item.prevElec} → <span class="text-slate-200">${item.currElec}</span></span>
-                       <span class="text-amber-400 font-medium">+${item.elecDiff} kWh</span>`;
+                const elecInfo = `<span class="font-mono text-[11px] text-slate-600 dark:text-slate-400 block truncate">${item.prevElec} → <span class="text-slate-800 dark:text-slate-200">${item.currElec}</span></span>
+                       <span class="text-amber-700 dark:text-amber-400 font-medium">+${item.elecDiff} kWh</span>`;
 
-                const totalBadge = `<span class="font-bold text-emerald-400 shrink-0">${fmtMoney(item.total)} €</span>`;
+                const totalBadge = `<span class="font-bold text-emerald-700 dark:text-emerald-400 shrink-0">${fmtMoney(item.total)} €</span>`;
 
                 return `
-                    <div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3.5 transition-colors hover:border-slate-700">
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 p-3.5 transition-colors hover:border-slate-300 dark:hover:border-slate-700">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-slate-200 text-sm truncate">${item.date}</span>
+                            <span class="font-medium text-slate-800 dark:text-slate-200 text-sm truncate">${item.date}</span>
                             ${totalBadge}
                         </div>
 
                         <div class="mt-2.5 grid grid-cols-2 gap-3 text-xs">
                             <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block mb-0.5">${t('coldWater')}</span>
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-0.5">${t('coldWater')}</span>
                                 ${waterInfo}
                             </div>
                             <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block mb-0.5">${t('electricity')}</span>
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-0.5">${t('electricity')}</span>
                                 ${elecInfo}
                             </div>
                         </div>
 
-                        <div class="mt-2.5 pt-2 border-t border-slate-800/70 flex items-center justify-end gap-2">
+                        <div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-800/70 flex items-center justify-end gap-2">
                             <button type="button" onclick="restoreEntry('${item.id}')"
-                                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-cyan-400 hover:bg-slate-800/70 transition cursor-pointer">
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                 </svg>
                                 ${t('restoreShort')}
                             </button>
                             <button type="button" onclick="deleteEntry('${item.id}')"
-                                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-500 hover:text-rose-400 hover:bg-slate-800/70 transition cursor-pointer">
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                 </svg>
@@ -760,6 +960,8 @@
                     </div>
                 `;
             }).join('');
+
+            renderChart();
         }
 
         // Восстановление показаний из записи истории в калькулятор
@@ -858,6 +1060,16 @@
         // Слушатели событий
         els.langRuBtn.addEventListener('click', () => setLanguage('ru'));
         els.langEtBtn.addEventListener('click', () => setLanguage('et'));
+        document.querySelectorAll('.chart-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                chartMetric = tab.dataset.metric;
+                renderChart();
+            });
+        });
+
+        els.themeBtn.addEventListener('click', () => {
+            applyTheme(isDarkTheme() ? 'light' : 'dark', true);
+        });
 
         [els.baseWater, els.baseElec].forEach(input => {
             input.addEventListener('input', () => {

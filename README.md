@@ -17,6 +17,11 @@ fully offline after the first load.
 - History is a card list that fits a phone screen, with load and delete per entry.
   Deleting shows an undo action in the toast for six seconds.
 - RU / ET interface switch, both persisted.
+- Light and dark themes with a header toggle; the choice is remembered and applied
+  before the first paint so the app never flashes.
+- A bar chart of the last twelve periods, switchable between €, m³ and kWh.
+- A sanity warning when a reading is several times the previous period or above a
+  hard threshold, shown in the totals panel without blocking the save.
 - "Install app" button appears when the browser fires the install prompt.
 
 ## Project layout
@@ -82,8 +87,8 @@ the page once so the fresh shell is shown. Old caches are deleted on activation.
 3. Reload: the calculator, styles, font and saved readings all still work.
 
 Readings, tariffs and history live in `localStorage` under
-`tallinn_local_inputs_v2`, `tallinn_local_history_v2`, `tallinn_local_base_v3` and
-`tallinn_calc_lang_v2`.
+`tallinn_local_inputs_v2`, `tallinn_local_history_v2`, `tallinn_local_base_v3`,
+`tallinn_local_theme_v3` and `tallinn_calc_lang_v2`.
 They stay on the device and survive app updates. Clearing site data erases them.
 
 ## Wrapping it as an Android APK
