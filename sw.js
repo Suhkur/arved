@@ -5,7 +5,7 @@
    are deleted on activate.
    ------------------------------------------------------------------ */
 
-const VERSION = 'arved-v1.5.0';
+const VERSION = 'arved-v1.6.0';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
