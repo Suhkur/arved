@@ -215,6 +215,33 @@
             </div>
         </section>
 
+        <!-- Показания при заселении -->
+        <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
+            <div class="mb-4">
+                <h2 class="font-semibold text-base sm:text-lg text-white" data-i18n="baseTitle">Показания при заселении</h2>
+                <p class="text-xs text-slate-500 mt-0.5" data-i18n="baseHint">Точка отсчёта для расхода с момента заселения</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="baseWater" class="block text-xs text-slate-400 mb-1.5" data-i18n="baseWater">Вода (м³)</label>
+                    <input type="number" inputmode="decimal" id="baseWater" step="0.001"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-base font-semibold transition outline-none">
+                </div>
+                <div>
+                    <label for="baseElec" class="block text-xs text-slate-400 mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
+                    <input type="number" inputmode="decimal" id="baseElec" step="1"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-base font-semibold transition outline-none">
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+                <span class="text-slate-500" data-i18n="sinceMoveIn">С заселения</span>
+                <span id="sinceWater" class="font-mono font-medium text-cyan-400">—</span>
+                <span id="sinceElec" class="font-mono font-medium text-amber-400">—</span>
+            </div>
+        </section>
+
         <!-- Подсказка как добавить на главный экран телефона -->
         <section class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
             <div class="flex items-center gap-3">
@@ -271,7 +298,12 @@
                 restoreShort: 'Загрузить',
                 deleteShort: 'Удалить',
                 emptyHistory: 'История расчётов пуста',
-                initialBadge: 'Начальные',
+                baseTitle: 'Показания при заселении',
+                baseHint: 'Точка отсчёта для расхода с момента заселения',
+                baseWater: 'Вода (м³)',
+                baseElec: 'Электричество (kWh)',
+                sinceMoveIn: 'С заселения',
+                noData: '—',
                 pwaTip: 'Чтобы добавить на главный экран: откройте меню браузера (⋮ или «Поделиться») → «Добавить на гл. экран».',
                 toastFillAll: 'Заполните все текущие показания',
                 toastFixErr: 'Исправьте ошибку в показаниях',
@@ -306,7 +338,12 @@
                 restoreShort: 'Laadi',
                 deleteShort: 'Kustuta',
                 emptyHistory: 'Näitude ajalugu on tühi',
-                initialBadge: 'Algnäidud',
+                baseTitle: 'Algnäidud sissekolimisel',
+                baseHint: 'Võrdluspunkt tarbimisele alates sissekolimisest',
+                baseWater: 'Vesi (m³)',
+                baseElec: 'Elekter (kWh)',
+                sinceMoveIn: 'Sissekolimisest',
+                noData: '—',
                 pwaTip: 'Avakuvale lisamiseks: ava brauseri menüü (⋮ või «Jaga») → «Lisa avakuvale».',
                 toastFillAll: 'Täida kõik praegused näidud',
                 toastFixErr: 'Paranda viga näitudes',
@@ -326,54 +363,9 @@
             return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
         }
 
-        // Начальные данные из акта приёмки и предыдущих расчётов
-        const DEFAULT_HISTORY = [
-            {
-                id: 'init-2',
-                createdAt: 1793500000000,
-                date: 'Ноябрь 2026',
-                prevWater: 1256.133,
-                currWater: 1264.477,
-                waterDiff: 8.344,
-                prevElec: 78828,
-                currElec: 79440,
-                elecDiff: 612,
-                waterTariff: 2.31,
-                elecTariff: 0.24,
-                total: 166.15,
-                isInitialAct: false
-            },
-            {
-                id: 'init-1',
-                createdAt: 1790800000000,
-                date: 'Октябрь 2026',
-                prevWater: 1249.263,
-                currWater: 1256.133,
-                waterDiff: 6.870,
-                prevElec: 78597,
-                currElec: 78828,
-                elecDiff: 231,
-                waterTariff: 2.31,
-                elecTariff: 0.24,
-                total: 71.31,
-                isInitialAct: false
-            },
-            {
-                id: 'init-0',
-                createdAt: 1788220800000,
-                date: '01.09.2026 (Акт)',
-                prevWater: 1249.263,
-                currWater: 1249.263,
-                waterDiff: 0,
-                prevElec: 78597,
-                currElec: 78597,
-                elecDiff: 0,
-                waterTariff: 2.31,
-                elecTariff: 0.24,
-                total: 0,
-                isInitialAct: true
-            }
-        ];
+        // Показания счётчиков на момент заселения — точка отсчёта
+        const BASE_DEFAULTS = { water: 1249.263, elec: 78597 };
+        const STORAGE_KEY_BASE = 'tallinn_local_base_v3';
 
         // DOM-элементы
         const els = {
@@ -391,6 +383,10 @@
             waterCost: document.getElementById('waterCost'),
             elecDiff: document.getElementById('elecDiff'),
             elecCost: document.getElementById('elecCost'),
+            baseWater: document.getElementById('baseWater'),
+            baseElec: document.getElementById('baseElec'),
+            sinceWater: document.getElementById('sinceWater'),
+            sinceElec: document.getElementById('sinceElec'),
             waterTrend: document.getElementById('waterTrend'),
             elecTrend: document.getElementById('elecTrend'),
             totalCost: document.getElementById('totalCost'),
@@ -511,6 +507,43 @@
             return `${months[now.getMonth()]} ${now.getFullYear()}`;
         }
 
+        // Показания при заселении
+        function readBase() {
+            const w = parseFloat(els.baseWater.value);
+            const e = parseFloat(els.baseElec.value);
+            return {
+                water: isNaN(w) ? BASE_DEFAULTS.water : w,
+                elec: isNaN(e) ? BASE_DEFAULTS.elec : e
+            };
+        }
+
+        function saveLocalBase() {
+            try {
+                localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify({
+                    water: els.baseWater.value,
+                    elec: els.baseElec.value
+                }));
+            } catch (e) {}
+        }
+
+        // Расход с момента заселения
+        function updateSinceMoveIn(pWater, cWater, pElec, cElec) {
+            const base = readBase();
+
+            const waterNow = !isNaN(cWater) ? cWater : pWater;
+            const elecNow = !isNaN(cElec) ? cElec : pElec;
+
+            const sinceWater = isNaN(waterNow) ? NaN : waterNow - base.water;
+            const sinceElec = isNaN(elecNow) ? NaN : elecNow - base.elec;
+
+            els.sinceWater.textContent = sinceWater >= 0
+                ? `${fmtWater(sinceWater)} m³`
+                : t('noData');
+            els.sinceElec.textContent = sinceElec >= 0
+                ? `${Math.round(sinceElec)} kWh`
+                : t('noData');
+        }
+
         // Следующий период после сохранённой записи
         function nextPeriodName(fromLabel) {
             const months = t('months');
@@ -581,7 +614,9 @@
             const total = +(waterCost + elecCost).toFixed(2);
             els.totalCost.textContent = `${fmtMoney(total)} €`;
 
-            const lastPeriod = historyData.find(x => !x.isInitialAct && x.waterDiff > 0);
+            updateSinceMoveIn(pWater, cWater, pElec, cElec);
+
+            const lastPeriod = historyData.find(x => x.waterDiff > 0);
             renderTrend(els.waterTrend, waterDiff, lastPeriod ? lastPeriod.waterDiff : 0);
             renderTrend(els.elecTrend, elecDiff, lastPeriod ? lastPeriod.elecDiff : 0);
 
@@ -624,8 +659,7 @@
                 elecDiff: state.elecDiff,
                 waterTariff: state.wTariff,
                 elecTariff: state.eTariff,
-                total: state.total,
-                isInitialAct: false
+                total: state.total
             };
 
             historyData.unshift(newEntry);
@@ -655,19 +689,13 @@
             }
 
             els.historyList.innerHTML = historyData.map(item => {
-                const waterInfo = item.isInitialAct
-                    ? `<span class="font-mono text-slate-300">${fmtWater(item.currWater)} m³</span>`
-                    : `<span class="font-mono text-[11px] text-slate-400 block truncate">${fmtWater(item.prevWater)} → <span class="text-slate-200">${fmtWater(item.currWater)}</span></span>
+                const waterInfo = `<span class="font-mono text-[11px] text-slate-400 block truncate">${fmtWater(item.prevWater)} → <span class="text-slate-200">${fmtWater(item.currWater)}</span></span>
                        <span class="text-cyan-400 font-medium">+${fmtWater(item.waterDiff)} m³</span>`;
 
-                const elecInfo = item.isInitialAct
-                    ? `<span class="font-mono text-slate-300">${item.currElec} kWh</span>`
-                    : `<span class="font-mono text-[11px] text-slate-400 block truncate">${item.prevElec} → <span class="text-slate-200">${item.currElec}</span></span>
+                const elecInfo = `<span class="font-mono text-[11px] text-slate-400 block truncate">${item.prevElec} → <span class="text-slate-200">${item.currElec}</span></span>
                        <span class="text-amber-400 font-medium">+${item.elecDiff} kWh</span>`;
 
-                const totalBadge = item.isInitialAct
-                    ? `<span class="text-xs text-slate-500 shrink-0">${t('initialBadge')}</span>`
-                    : `<span class="font-bold text-emerald-400 shrink-0">${fmtMoney(item.total)} €</span>`;
+                const totalBadge = `<span class="font-bold text-emerald-400 shrink-0">${fmtMoney(item.total)} €</span>`;
 
                 return `
                     <div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3.5 transition-colors hover:border-slate-700">
@@ -713,18 +741,11 @@
             const item = historyData.find(x => x.id === id);
             if (!item) return;
 
-            if (item.isInitialAct) {
-                els.prevWater.value = fmtWater(item.currWater);
-                els.currWater.value = '';
-                els.prevElec.value = item.currElec;
-                els.currElec.value = '';
-            } else {
-                els.prevWater.value = fmtWater(item.prevWater);
-                els.currWater.value = fmtWater(item.currWater);
-                els.prevElec.value = item.prevElec;
-                els.currElec.value = item.currElec;
-                els.periodLabel.value = item.date;
-            }
+            els.prevWater.value = fmtWater(item.prevWater);
+            els.currWater.value = fmtWater(item.currWater);
+            els.prevElec.value = item.prevElec;
+            els.currElec.value = item.currElec;
+            els.periodLabel.value = item.date;
 
             if (item.waterTariff) els.waterTariff.value = item.waterTariff;
             if (item.elecTariff) els.elecTariff.value = item.elecTariff;
@@ -759,15 +780,20 @@
 
         // Сброс истории к исходным данным
         function resetToDefaults() {
-            historyData = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+            historyData = [];
             localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+            localStorage.removeItem(STORAGE_KEY_INPUTS);
+
             els.waterTariff.value = '2.31';
             els.elecTariff.value = '0.24';
-            els.prevWater.value = '1264.477';
+            els.baseWater.value = String(BASE_DEFAULTS.water);
+            els.baseElec.value = String(BASE_DEFAULTS.elec);
+            els.prevWater.value = fmtWater(BASE_DEFAULTS.water);
             els.currWater.value = '';
-            els.prevElec.value = '79440';
+            els.prevElec.value = String(BASE_DEFAULTS.elec);
             els.currElec.value = '';
             els.periodLabel.value = getDefaultPeriodName();
+            saveLocalBase();
             saveLocalInputs();
             calculate();
             renderHistory();
@@ -792,6 +818,13 @@
         els.langRuBtn.addEventListener('click', () => setLanguage('ru'));
         els.langEtBtn.addEventListener('click', () => setLanguage('et'));
 
+        [els.baseWater, els.baseElec].forEach(input => {
+            input.addEventListener('input', () => {
+                saveLocalBase();
+                calculate();
+            });
+        });
+
         [els.waterTariff, els.elecTariff, els.prevWater, els.currWater, els.prevElec, els.currElec, els.periodLabel].forEach(input => {
             input.addEventListener('input', () => {
                 calculate();
@@ -808,31 +841,52 @@
 
             try {
                 const localHist = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY));
-                historyData = (localHist && Array.isArray(localHist) && localHist.length > 0)
-                    ? localHist
-                    : JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+                historyData = (localHist && Array.isArray(localHist)) ? localHist : [];
             } catch (e) {
-                historyData = JSON.parse(JSON.stringify(DEFAULT_HISTORY));
+                historyData = [];
             }
+
+            // Демонстрационные записи из старых версий больше не нужны
+            const withoutDemo = historyData.filter(x => !String(x.id).startsWith('init-'));
+            if (withoutDemo.length !== historyData.length) {
+                historyData = withoutDemo;
+                localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+            }
+
+            let base = BASE_DEFAULTS;
+            try {
+                const savedBase = JSON.parse(localStorage.getItem(STORAGE_KEY_BASE));
+                if (savedBase) {
+                    base = {
+                        water: parseFloat(savedBase.water),
+                        elec: parseFloat(savedBase.elec)
+                    };
+                    if (isNaN(base.water)) base.water = BASE_DEFAULTS.water;
+                    if (isNaN(base.elec)) base.elec = BASE_DEFAULTS.elec;
+                }
+            } catch (e) {}
+
+            els.baseWater.value = String(base.water);
+            els.baseElec.value = String(base.elec);
 
             try {
                 const savedInputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS));
                 if (savedInputs) {
                     els.waterTariff.value = savedInputs.waterTariff ?? '2.31';
                     els.elecTariff.value = savedInputs.elecTariff ?? '0.24';
-                    els.prevWater.value = savedInputs.prevWater ?? '1264.477';
+                    els.prevWater.value = savedInputs.prevWater ?? fmtWater(base.water);
                     els.currWater.value = savedInputs.currWater ?? '';
-                    els.prevElec.value = savedInputs.prevElec ?? '79440';
+                    els.prevElec.value = savedInputs.prevElec ?? String(base.elec);
                     els.currElec.value = savedInputs.currElec ?? '';
                     els.periodLabel.value = savedInputs.periodLabel ?? getDefaultPeriodName();
                 } else {
-                    els.prevWater.value = '1264.477';
-                    els.prevElec.value = '79440';
+                    els.prevWater.value = fmtWater(base.water);
+                    els.prevElec.value = String(base.elec);
                     els.periodLabel.value = getDefaultPeriodName();
                 }
             } catch (e) {
-                els.prevWater.value = '1264.477';
-                els.prevElec.value = '79440';
+                els.prevWater.value = fmtWater(base.water);
+                els.prevElec.value = String(base.elec);
                 els.periodLabel.value = getDefaultPeriodName();
             }
 

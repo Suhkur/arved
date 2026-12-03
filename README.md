@@ -7,6 +7,10 @@ fully offline after the first load.
 ## What it does
 
 - Two meters (cold water in m³, electricity in kWh) with editable tariffs.
+- "Readings at move-in" card: the base values the meters showed when the flat was
+  taken over (1249.263 m³ and 78597 kWh by default), editable and used as the
+  starting point for the first period plus a running "since move-in" total.
+- No demo history is shipped: a fresh install starts with an empty history list.
 - Live totals, and a trend line showing the change against the last saved period.
 - Saving a reading moves the current value into the previous field and advances the
   period label to the next month.
@@ -78,7 +82,8 @@ the page once so the fresh shell is shown. Old caches are deleted on activation.
 3. Reload: the calculator, styles, font and saved readings all still work.
 
 Readings, tariffs and history live in `localStorage` under
-`tallinn_local_inputs_v2`, `tallinn_local_history_v2` and `tallinn_calc_lang_v2`.
+`tallinn_local_inputs_v2`, `tallinn_local_history_v2`, `tallinn_local_base_v3` and
+`tallinn_calc_lang_v2`.
 They stay on the device and survive app updates. Clearing site data erases them.
 
 ## Wrapping it as an Android APK
