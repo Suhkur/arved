@@ -258,6 +258,21 @@
 
     </div>
 
+    <!-- Подтверждение сброса -->
+    <div id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle"
+        class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-5">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl">
+            <h2 id="resetModalTitle" class="font-semibold text-base text-white" data-i18n="resetConfirmTitle">Сбросить данные?</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed" data-i18n="resetConfirmBody">История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.</p>
+            <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                <button id="resetCancelBtn" type="button" data-i18n="cancelBtn"
+                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">Отмена</button>
+                <button id="resetConfirmBtn" type="button" data-i18n="confirmResetBtn"
+                    class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 active:bg-rose-600 text-white text-sm font-semibold transition shadow-lg shadow-rose-500/20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Уведомление (Toast) -->
     <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 inset-x-5 sm:inset-x-auto sm:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
@@ -295,6 +310,10 @@
                 historyTitle: 'История показаний',
                 historyHint: 'Нажмите ↻ чтобы загрузить запись в калькулятор',
                 resetBtn: 'Сбросить к начальным',
+                resetConfirmTitle: 'Сбросить данные?',
+                resetConfirmBody: 'История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.',
+                cancelBtn: 'Отмена',
+                confirmResetBtn: 'Сбросить',
                 restoreShort: 'Загрузить',
                 deleteShort: 'Удалить',
                 emptyHistory: 'История расчётов пуста',
@@ -335,6 +354,10 @@
                 historyTitle: 'Näitude ajalugu',
                 historyHint: 'Vajuta ↻ et laadida kirje kalkulaatorisse',
                 resetBtn: 'Taasta algandmed',
+                resetConfirmTitle: 'Kas taastada algandmed?',
+                resetConfirmBody: 'Näitude ajalugu kustutatakse ja näidud taastatakse sissekolimise väärtustele. Seda ei saa tagasi võtta.',
+                cancelBtn: 'Tühista',
+                confirmResetBtn: 'Taasta',
                 restoreShort: 'Laadi',
                 deleteShort: 'Kustuta',
                 emptyHistory: 'Näitude ajalugu on tühi',
@@ -394,6 +417,9 @@
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
             resetDemoBtn: document.getElementById('resetDemoBtn'),
+            resetModal: document.getElementById('resetModal'),
+            resetCancelBtn: document.getElementById('resetCancelBtn'),
+            resetConfirmBtn: document.getElementById('resetConfirmBtn'),
             toast: document.getElementById('toast'),
             toastText: document.getElementById('toastText'),
             toastDot: document.getElementById('toastDot'),
@@ -778,6 +804,21 @@
             });
         };
 
+        // Подтверждение сброса
+        function openResetDialog() {
+            els.resetModal.classList.remove('hidden');
+            els.resetModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            els.resetCancelBtn.focus();
+        }
+
+        function closeResetDialog() {
+            els.resetModal.classList.add('hidden');
+            els.resetModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+            els.resetDemoBtn.focus();
+        }
+
         // Сброс истории к исходным данным
         function resetToDefaults() {
             historyData = [];
@@ -833,7 +874,22 @@
         });
 
         els.saveBtn.addEventListener('click', handleSaveRecord);
-        els.resetDemoBtn.addEventListener('click', resetToDefaults);
+        els.resetDemoBtn.addEventListener('click', openResetDialog);
+        els.resetCancelBtn.addEventListener('click', closeResetDialog);
+        els.resetConfirmBtn.addEventListener('click', () => {
+            closeResetDialog();
+            resetToDefaults();
+        });
+
+        els.resetModal.addEventListener('click', (event) => {
+            if (event.target === els.resetModal) closeResetDialog();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !els.resetModal.classList.contains('hidden')) {
+                closeResetDialog();
+            }
+        });
 
         // Инициализация приложения
         function initApp() {
