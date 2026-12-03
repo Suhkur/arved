@@ -4,10 +4,21 @@ Mobile app build of the meter calculator for Tallinn. Tailwind and the
 Inter typeface are now compiled and self-hosted, so the app needs no CDN and runs
 fully offline after the first load.
 
+## What it does
+
+- Two meters (cold water in m³, electricity in kWh) with editable tariffs.
+- Live totals, and a trend line showing the change against the last saved period.
+- Saving a reading moves the current value into the previous field and advances the
+  period label to the next month.
+- History is a card list that fits a phone screen, with load and delete per entry.
+  Deleting shows an undo action in the toast for six seconds.
+- RU / ET interface switch, both persisted.
+- "Install app" button appears when the browser fires the install prompt.
+
 ## Project layout
 
 ```
-index.html            app markup + logic (unchanged except <head> and SW registration)
+index.html            app markup + logic
 manifest.json         install metadata, icons, colors
 sw.js                 service worker: precache + offline navigation
 css/app.css           compiled Tailwind output (committed, do not edit by hand)

@@ -56,7 +56,7 @@
                     <label for="waterTariff" class="text-[11px] font-medium text-cyan-400 uppercase tracking-wider flex items-center gap-1">
                         <span data-i18n="waterTariffLabel">Вода (€/м³)</span>
                     </label>
-                    <input type="number" id="waterTariff" step="0.001" min="0" value="2.31"
+                    <input type="number" inputmode="decimal" id="waterTariff" step="0.001" min="0" value="2.31"
                         class="w-24 bg-slate-900/80 border border-slate-800 text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-lg px-2 py-1 mt-1 transition">
                 </div>
                 <div class="h-10 w-px bg-slate-800"></div>
@@ -64,7 +64,7 @@
                     <label for="elecTariff" class="text-[11px] font-medium text-amber-400 uppercase tracking-wider flex items-center gap-1">
                         <span data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
                     </label>
-                    <input type="number" id="elecTariff" step="0.001" min="0" value="0.24"
+                    <input type="number" inputmode="decimal" id="elecTariff" step="0.001" min="0" value="0.24"
                         class="w-24 bg-slate-900/80 border border-slate-800 text-white font-mono font-semibold text-sm sm:text-base focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-lg px-2 py-1 mt-1 transition">
                 </div>
             </div>
@@ -92,12 +92,12 @@
                     <div class="space-y-3.5">
                         <div>
                             <label for="prevWater" class="block text-xs font-medium text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
-                            <input type="number" id="prevWater" step="0.001" placeholder="0000.000"
+                            <input type="number" inputmode="decimal" id="prevWater" step="0.001" placeholder="0000.000"
                                 class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono text-base transition outline-none">
                         </div>
                         <div>
                             <label for="currWater" class="block text-xs font-medium text-cyan-400 mb-1" data-i18n="currReading">Текущее показание</label>
-                            <input type="number" id="currWater" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
+                            <input type="number" inputmode="decimal" id="currWater" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-lg font-semibold transition outline-none">
                         </div>
                     </div>
@@ -114,6 +114,7 @@
                     <div>
                         <span class="text-xs text-slate-400 block" data-i18n="consumption">Расход</span>
                         <span id="waterDiff" class="font-mono font-semibold text-cyan-400 text-base">0.000 m³</span>
+                        <span id="waterTrend" class="hidden text-[11px] text-slate-500 mt-1 block"></span>
                     </div>
                     <div class="text-right">
                         <span class="text-xs text-slate-400 block" data-i18n="amount">Сумма</span>
@@ -141,12 +142,12 @@
                     <div class="space-y-3.5">
                         <div>
                             <label for="prevElec" class="block text-xs font-medium text-slate-400 mb-1" data-i18n="prevReading">Предыдущее показание</label>
-                            <input type="number" id="prevElec" step="1" placeholder="00000"
+                            <input type="number" inputmode="decimal" id="prevElec" step="1" placeholder="00000"
                                 class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-slate-200 font-mono text-base transition outline-none">
                         </div>
                         <div>
                             <label for="currElec" class="block text-xs font-medium text-amber-400 mb-1" data-i18n="currReading">Текущее показание</label>
-                            <input type="number" id="currElec" step="1" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
+                            <input type="number" inputmode="decimal" id="currElec" step="1" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 rounded-xl px-3.5 py-2.5 text-white font-mono text-lg font-semibold transition outline-none">
                         </div>
                     </div>
@@ -163,6 +164,7 @@
                     <div>
                         <span class="text-xs text-slate-400 block" data-i18n="consumption">Расход</span>
                         <span id="elecDiff" class="font-mono font-semibold text-amber-400 text-base">0 kWh</span>
+                        <span id="elecTrend" class="hidden text-[11px] text-slate-500 mt-1 block"></span>
                     </div>
                     <div class="text-right">
                         <span class="text-xs text-slate-400 block" data-i18n="amount">Сумма</span>
@@ -194,21 +196,6 @@
                 </div>
             </div>
 
-            <!-- Блок готового сообщения на эстонском -->
-            <div class="mt-6 pt-5 border-t border-slate-800/80">
-                <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-xs font-medium text-slate-400" data-i18n="landlordMsgLabel">Сообщение для арендодателя (Eesti keeles)</span>
-                    <button id="copyBtn" type="button"
-                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition flex items-center gap-1.5 border border-slate-700 cursor-pointer">
-                        <svg id="copyIcon" class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-                        </svg>
-                        <span id="copyBtnText" data-i18n="copyBtn">Скопировать сообщение</span>
-                    </button>
-                </div>
-                <pre id="messagePreview" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-300 whitespace-pre-wrap leading-relaxed select-all"></pre>
-            </div>
         </section>
 
         <!-- История расчётов -->
@@ -223,26 +210,13 @@
                 </button>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-800 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                            <th class="pb-3 pr-3" data-i18n="thPeriod">Дата / Период</th>
-                            <th class="pb-3 px-3" data-i18n="thWater">Вода (m³)</th>
-                            <th class="pb-3 px-3" data-i18n="thElec">Свет (kWh)</th>
-                            <th class="pb-3 px-3 text-right" data-i18n="thTotal">Сумма</th>
-                            <th class="pb-3 pl-3 text-right" data-i18n="thActions">Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyList" class="divide-y divide-slate-800/60 text-sm">
-                        <!-- Записи рендерятся через JS -->
-                    </tbody>
-                </table>
+            <div id="historyList" class="space-y-2.5">
+                <!-- Записи рендерятся через JS -->
             </div>
         </section>
 
         <!-- Подсказка как добавить на главный экран телефона -->
-        <section class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between gap-3 text-xs text-slate-400">
+        <section class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
             <div class="flex items-center gap-3">
                 <div class="p-2 rounded-xl bg-slate-800 text-emerald-400 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -251,15 +225,19 @@
                 </div>
                 <span data-i18n="pwaTip">Чтобы добавить на главный экран: откройте меню браузера (⋮ или «Поделиться») → «Добавить на гл. экран».</span>
             </div>
+            <button id="installBtn" type="button" data-i18n="installBtn"
+                class="hidden px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-semibold text-xs whitespace-nowrap cursor-pointer transition-colors">Установить приложение</button>
         </section>
 
     </div>
 
     <!-- Уведомление (Toast) -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 inset-x-5 sm:inset-x-auto sm:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
-            <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="toastText">Сохранено</span>
+            <button id="toastAction" type="button"
+                class="hidden pointer-events-auto ml-auto -mr-1 py-1.5 px-2 rounded-md text-emerald-400 hover:text-emerald-300 font-semibold text-xs uppercase tracking-wide cursor-pointer">Вернуть</button>
         </div>
     </div>
 
@@ -287,28 +265,24 @@
                 totalToPay: 'Итого к оплате',
                 periodPlaceholder: 'Период (напр. Декабрь 2026)',
                 saveBtn: 'Сохранить и перенести',
-                landlordMsgLabel: 'Сообщение для арендодателя (Eesti keeles)',
-                copyBtn: 'Скопировать сообщение',
-                copiedBtn: 'Скопировано!',
                 historyTitle: 'История показаний',
                 historyHint: 'Нажмите ↻ чтобы загрузить запись в калькулятор',
                 resetBtn: 'Сбросить к начальным',
-                thPeriod: 'Дата / Период',
-                thWater: 'Вода (m³)',
-                thElec: 'Свет (kWh)',
-                thTotal: 'Сумма',
-                thActions: 'Действия',
+                restoreShort: 'Загрузить',
+                deleteShort: 'Удалить',
                 emptyHistory: 'История расчётов пуста',
                 initialBadge: 'Начальные',
                 pwaTip: 'Чтобы добавить на главный экран: откройте меню браузера (⋮ или «Поделиться») → «Добавить на гл. экран».',
-                toastCopied: 'Сообщение скопировано в буфер обмена',
-                toastCopyErr: 'Не удалось скопировать текст',
                 toastFillAll: 'Заполните все текущие показания',
                 toastFixErr: 'Исправьте ошибку в показаниях',
                 toastSaved: 'Сохранено и перенесено на новый месяц!',
                 toastLoaded: 'Показания загружены',
                 toastDeleted: 'Запись удалена',
                 toastReset: 'Данные сброшены к начальным',
+                trendVsPrev: 'к прошлому периоду',
+                installBtn: 'Установить приложение',
+                undoDelete: 'Вернуть',
+                toastDeleteUndone: 'Запись восстановлена',
                 months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
             },
             et: {
@@ -326,28 +300,24 @@
                 totalToPay: 'Kokku tasuda',
                 periodPlaceholder: 'Periood (nt Detsember 2026)',
                 saveBtn: 'Salvesta ja kanna üle',
-                landlordMsgLabel: 'Sõnum üürileandjale (Eesti keeles)',
-                copyBtn: 'Kopeeri sõnum',
-                copiedBtn: 'Kopeeritud!',
                 historyTitle: 'Näitude ajalugu',
                 historyHint: 'Vajuta ↻ et laadida kirje kalkulaatorisse',
                 resetBtn: 'Taasta algandmed',
-                thPeriod: 'Kuupäev / Periood',
-                thWater: 'Vesi (m³)',
-                thElec: 'Elekter (kWh)',
-                thTotal: 'Summa',
-                thActions: 'Tegevused',
+                restoreShort: 'Laadi',
+                deleteShort: 'Kustuta',
                 emptyHistory: 'Näitude ajalugu on tühi',
                 initialBadge: 'Algnäidud',
                 pwaTip: 'Avakuvale lisamiseks: ava brauseri menüü (⋮ või «Jaga») → «Lisa avakuvale».',
-                toastCopied: 'Sõnum kopeeritud lõikelauale',
-                toastCopyErr: 'Teksti kopeerimine ebaõnnestus',
                 toastFillAll: 'Täida kõik praegused näidud',
                 toastFixErr: 'Paranda viga näitudes',
                 toastSaved: 'Salvestatud ja uude kuusse üle kantud!',
                 toastLoaded: 'Näidud laaditud',
                 toastDeleted: 'Kirje kustutatud',
                 toastReset: 'Algandmed taastatud',
+                trendVsPrev: 'eelmise perioodiga võrreldes',
+                installBtn: 'Paigalda rakendus',
+                undoDelete: 'Võta tagasi',
+                toastDeleteUndone: 'Kirje taastatud',
                 months: ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember']
             }
         };
@@ -421,17 +391,18 @@
             waterCost: document.getElementById('waterCost'),
             elecDiff: document.getElementById('elecDiff'),
             elecCost: document.getElementById('elecCost'),
+            waterTrend: document.getElementById('waterTrend'),
+            elecTrend: document.getElementById('elecTrend'),
             totalCost: document.getElementById('totalCost'),
             periodLabel: document.getElementById('periodLabel'),
-            messagePreview: document.getElementById('messagePreview'),
-            copyBtn: document.getElementById('copyBtn'),
-            copyBtnText: document.getElementById('copyBtnText'),
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
             resetDemoBtn: document.getElementById('resetDemoBtn'),
             toast: document.getElementById('toast'),
             toastText: document.getElementById('toastText'),
-            toastDot: document.getElementById('toastDot')
+            toastDot: document.getElementById('toastDot'),
+            toastAction: document.getElementById('toastAction'),
+            installBtn: document.getElementById('installBtn')
         };
 
         let historyData = [];
@@ -461,20 +432,42 @@
             });
 
             renderHistory();
+            calculate();
         }
 
         // Показ всплывающего уведомления
         let toastTimeout;
-        function showToast(message, isError = false) {
+        let toastActionHandler = null;
+
+        function showToast(message, isError = false, action = null) {
             clearTimeout(toastTimeout);
             els.toastText.textContent = message;
-            els.toastDot.className = `w-2 h-2 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+            els.toastDot.className = `w-2 h-2 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+
+            if (action) {
+                els.toastAction.textContent = action.label;
+                els.toastAction.classList.remove('hidden');
+                toastActionHandler = action.onClick;
+            } else {
+                els.toastAction.classList.add('hidden');
+                toastActionHandler = null;
+            }
+
             els.toast.classList.remove('translate-y-20', 'opacity-0');
-            
+
             toastTimeout = setTimeout(() => {
                 els.toast.classList.add('translate-y-20', 'opacity-0');
-            }, 2600);
+            }, action ? 6000 : 2600);
         }
+
+        els.toastAction.addEventListener('click', () => {
+            if (!toastActionHandler) return;
+            const handler = toastActionHandler;
+            toastActionHandler = null;
+            els.toastAction.classList.add('hidden');
+            els.toast.classList.add('translate-y-20', 'opacity-0');
+            handler();
+        });
 
         // Форматирование чисел
         function fmtWater(num) {
@@ -485,9 +478,30 @@
             return Number(num).toFixed(2);
         }
 
-        function fmtTariff(num) {
-            const n = Number(num);
-            return Number.isInteger(n * 100) ? n.toFixed(2) : n.toString();
+        // Сравнение расхода с предыдущим сохранённым периодом
+        function renderTrend(el, currentDiff, previousDiff) {
+            if (!el) return;
+
+            if (!previousDiff || !currentDiff) {
+                el.classList.add('hidden');
+                return;
+            }
+
+            const pct = ((currentDiff - previousDiff) / previousDiff) * 100;
+            const arrow = pct > 0 ? '▲' : '▼';
+            const isUp = pct > 0;
+            const rounded = Math.round(Math.abs(pct));
+
+            let text;
+            if (rounded < 1) {
+                text = `≈ 0% ${t('trendVsPrev')}`;
+            } else {
+                text = `${arrow} ${rounded}% ${t('trendVsPrev')}`;
+            }
+
+            el.textContent = text;
+            el.classList.remove('hidden');
+            el.className = `block mt-1 text-[11px] ${isUp ? 'text-rose-400' : 'text-emerald-400'}`;
         }
 
         // Получение названия текущего месяца на выбранном языке
@@ -495,6 +509,28 @@
             const months = t('months');
             const now = new Date();
             return `${months[now.getMonth()]} ${now.getFullYear()}`;
+        }
+
+        // Следующий период после сохранённой записи
+        function nextPeriodName(fromLabel) {
+            const months = t('months');
+            const now = new Date();
+            const raw = (fromLabel || '').trim();
+            const spaceAt = raw.lastIndexOf(' ');
+
+            if (spaceAt > 0) {
+                const name = raw.slice(0, spaceAt);
+                const year = parseInt(raw.slice(spaceAt + 1), 10);
+                const idx = months.indexOf(name);
+
+                if (idx >= 0 && !isNaN(year)) {
+                    const nextIdx = (idx + 1) % 12;
+                    return `${months[nextIdx]} ${nextIdx === 0 ? year + 1 : year}`;
+                }
+            }
+
+            const nextIdx = (now.getMonth() + 1) % 12;
+            return `${months[nextIdx]} ${nextIdx === 0 ? now.getFullYear() + 1 : now.getFullYear()}`;
         }
 
         // Основной расчёт и обновление UI
@@ -545,22 +581,9 @@
             const total = +(waterCost + elecCost).toFixed(2);
             els.totalCost.textContent = `${fmtMoney(total)} €`;
 
-            // Формирование текста сообщения на эстонском языке
-            const dispPrevW = !isNaN(pWater) ? fmtWater(pWater) : '0.000';
-            const dispCurrW = (!isNaN(cWater) && !hasWaterError) ? fmtWater(cWater) : dispPrevW;
-            
-            const dispPrevE = !isNaN(pElec) ? Math.round(pElec) : '0';
-            const dispCurrE = (!isNaN(cElec) && !hasElecError) ? Math.round(cElec) : dispPrevE;
-
-            const msg = `Tere!
-
-Selle kuu tarbimine:
-• Vesi: ${dispCurrW} - ${dispPrevW} = ${fmtWater(waterDiff)} m³ (× ${fmtTariff(wTariff)} € = ${fmtMoney(waterCost)} €)
-• Elekter: ${dispCurrE} - ${dispPrevE} = ${elecDiff} kWh (× ${fmtTariff(eTariff)} € = ${fmtMoney(elecCost)} €)
-
-Kokku: ${fmtMoney(total)} €`;
-
-            els.messagePreview.textContent = msg;
+            const lastPeriod = historyData.find(x => !x.isInitialAct && x.waterDiff > 0);
+            renderTrend(els.waterTrend, waterDiff, lastPeriod ? lastPeriod.waterDiff : 0);
+            renderTrend(els.elecTrend, elecDiff, lastPeriod ? lastPeriod.elecDiff : 0);
 
             return {
                 hasError: hasWaterError || hasElecError,
@@ -569,33 +592,6 @@ Kokku: ${fmtMoney(total)} €`;
                 pElec, cElec, elecDiff, elecCost, eTariff,
                 total
             };
-        }
-
-        // Копирование текста через document.execCommand('copy')
-        function copyMessage() {
-            const text = els.messagePreview.textContent;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-
-            try {
-                document.execCommand('copy');
-                els.copyBtnText.textContent = t('copiedBtn');
-                els.copyBtn.classList.add('border-emerald-500/50', 'text-emerald-300', 'bg-emerald-950/50');
-                showToast(t('toastCopied'));
-
-                setTimeout(() => {
-                    els.copyBtnText.textContent = t('copyBtn');
-                    els.copyBtn.classList.remove('border-emerald-500/50', 'text-emerald-300', 'bg-emerald-950/50');
-                }, 2000);
-            } catch (err) {
-                showToast(t('toastCopyErr'), true);
-            } finally {
-                document.body.removeChild(textarea);
-            }
         }
 
         // Сохранение текущего расчёта в историю и перенос показаний
@@ -639,7 +635,7 @@ Kokku: ${fmtMoney(total)} €`;
             els.currWater.value = '';
             els.prevElec.value = String(Math.round(state.cElec));
             els.currElec.value = '';
-            els.periodLabel.value = '';
+            els.periodLabel.value = nextPeriodName(dateStr);
 
             saveLocalInputs();
             calculate();
@@ -647,57 +643,67 @@ Kokku: ${fmtMoney(total)} €`;
             showToast(t('toastSaved'));
         }
 
-        // Отрисовка таблицы истории
+        // Отрисовка истории карточками
         function renderHistory() {
             if (historyData.length === 0) {
                 els.historyList.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-6 text-center text-slate-500 text-sm">${t('emptyHistory')}</td>
-                    </tr>
+                    <div class="rounded-xl border border-dashed border-slate-800 py-8 text-center text-slate-500 text-sm">
+                        ${t('emptyHistory')}
+                    </div>
                 `;
                 return;
             }
 
             els.historyList.innerHTML = historyData.map(item => {
                 const waterInfo = item.isInitialAct
-                    ? `<span class="font-mono text-slate-300">${fmtWater(item.currWater)}</span>`
-                    : `<div class="font-mono text-xs text-slate-400">${fmtWater(item.prevWater)} → <span class="text-slate-200">${fmtWater(item.currWater)}</span></div>
-                       <div class="text-xs font-medium text-cyan-400">+${fmtWater(item.waterDiff)} m³</div>`;
+                    ? `<span class="font-mono text-slate-300">${fmtWater(item.currWater)} m³</span>`
+                    : `<span class="font-mono text-[11px] text-slate-400 block truncate">${fmtWater(item.prevWater)} → <span class="text-slate-200">${fmtWater(item.currWater)}</span></span>
+                       <span class="text-cyan-400 font-medium">+${fmtWater(item.waterDiff)} m³</span>`;
 
                 const elecInfo = item.isInitialAct
-                    ? `<span class="font-mono text-slate-300">${item.currElec}</span>`
-                    : `<div class="font-mono text-xs text-slate-400">${item.prevElec} → <span class="text-slate-200">${item.currElec}</span></div>
-                       <div class="text-xs font-medium text-amber-400">+${item.elecDiff} kWh</div>`;
+                    ? `<span class="font-mono text-slate-300">${item.currElec} kWh</span>`
+                    : `<span class="font-mono text-[11px] text-slate-400 block truncate">${item.prevElec} → <span class="text-slate-200">${item.currElec}</span></span>
+                       <span class="text-amber-400 font-medium">+${item.elecDiff} kWh</span>`;
 
                 const totalBadge = item.isInitialAct
-                    ? `<span class="text-xs text-slate-500">${t('initialBadge')}</span>`
-                    : `<span class="font-bold text-emerald-400">${fmtMoney(item.total)} €</span>`;
+                    ? `<span class="text-xs text-slate-500 shrink-0">${t('initialBadge')}</span>`
+                    : `<span class="font-bold text-emerald-400 shrink-0">${fmtMoney(item.total)} €</span>`;
 
                 return `
-                    <tr class="hover:bg-slate-800/30 transition-colors group">
-                        <td class="py-3.5 pr-3 align-top">
-                            <span class="font-medium text-slate-200 block">${item.date}</span>
-                        </td>
-                        <td class="py-3.5 px-3 align-top">${waterInfo}</td>
-                        <td class="py-3.5 px-3 align-top">${elecInfo}</td>
-                        <td class="py-3.5 px-3 align-top text-right whitespace-nowrap">${totalBadge}</td>
-                        <td class="py-3.5 pl-3 align-top text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1">
-                                <button type="button" onclick="restoreEntry('${item.id}')"
-                                    class="p-2 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-slate-800 transition cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                    </svg>
-                                </button>
-                                <button type="button" onclick="deleteEntry('${item.id}')"
-                                    class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                    </svg>
-                                </button>
+                    <div class="rounded-xl border border-slate-800 bg-slate-950/40 p-3.5 transition-colors hover:border-slate-700">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-medium text-slate-200 text-sm truncate">${item.date}</span>
+                            ${totalBadge}
+                        </div>
+
+                        <div class="mt-2.5 grid grid-cols-2 gap-3 text-xs">
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block mb-0.5">${t('coldWater')}</span>
+                                ${waterInfo}
                             </div>
-                        </td>
-                    </tr>
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-500 block mb-0.5">${t('electricity')}</span>
+                                ${elecInfo}
+                            </div>
+                        </div>
+
+                        <div class="mt-2.5 pt-2 border-t border-slate-800/70 flex items-center justify-end gap-2">
+                            <button type="button" onclick="restoreEntry('${item.id}')"
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-cyan-400 hover:bg-slate-800/70 transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                                ${t('restoreShort')}
+                            </button>
+                            <button type="button" onclick="deleteEntry('${item.id}')"
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-500 hover:text-rose-400 hover:bg-slate-800/70 transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                                ${t('deleteShort')}
+                            </button>
+                        </div>
+                    </div>
                 `;
             }).join('');
         }
@@ -731,10 +737,24 @@ Kokku: ${fmtMoney(total)} €`;
 
         // Удаление записи из истории
         window.deleteEntry = function(id) {
-            historyData = historyData.filter(x => x.id !== id);
+            const index = historyData.findIndex(x => x.id === id);
+            if (index === -1) return;
+
+            const [removed] = historyData.splice(index, 1);
             localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
             renderHistory();
-            showToast(t('toastDeleted'));
+            calculate();
+
+            showToast(t('toastDeleted'), false, {
+                label: t('undoDelete'),
+                onClick: () => {
+                    historyData.splice(index, 0, removed);
+                    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+                    renderHistory();
+                    calculate();
+                    showToast(t('toastDeleteUndone'));
+                }
+            });
         };
 
         // Сброс истории к исходным данным
@@ -779,7 +799,6 @@ Kokku: ${fmtMoney(total)} €`;
             });
         });
 
-        els.copyBtn.addEventListener('click', copyMessage);
         els.saveBtn.addEventListener('click', handleSaveRecord);
         els.resetDemoBtn.addEventListener('click', resetToDefaults);
 
@@ -822,6 +841,28 @@ Kokku: ${fmtMoney(total)} €`;
         }
 
         initApp();
+
+        // Установка приложения на главный экран
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            els.installBtn.classList.remove('hidden');
+        });
+
+        els.installBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            els.installBtn.classList.add('hidden');
+            promptEvent.prompt();
+            await promptEvent.userChoice;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            els.installBtn.classList.add('hidden');
+        });
     </script>
 
     <!-- Регистрация service worker: офлайн-режим и установка на экран -->
