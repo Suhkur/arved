@@ -6,7 +6,18 @@ fully offline after the first load.
 
 ## What it does
 
-- Two meters (cold water in m³, electricity in kWh) with editable tariffs.
+- Three meters (cold water and hot water in m³, electricity in kWh) with
+  editable tariffs. Hot water is optional: leave both readings empty if the
+  flat has no hot-water meter, and old saved data/history without it keeps
+  working unchanged.
+- Electricity tariff can be a fixed package price or exchange-based
+  (Nord Pool spot): in exchange mode you enter the period's average spot
+  price plus seller margin and network fee (all €/kWh) and the effective
+  tariff is their sum. The app is offline and never fetches live prices —
+  check the monthly average at Elering / Nord Pool and type it in.
+- A forecast for the next period under the total: the same month last year
+  when that is in history, otherwise the average of the last up-to-3
+  period totals. Hidden until at least two periods are saved.
 - "Readings at move-in" card: the base values the meters showed when the flat was
   taken over. They ship empty — you type them once from your handover act — and
   while the previous reading still mirrors the base, editing the base updates it
@@ -18,7 +29,8 @@ fully offline after the first load.
 - History is a card list that fits a phone screen, with load and delete per entry.
   Deleting shows an undo action in the toast for six seconds.
 - "Export CSV" in the history header downloads the whole history, oldest
-  period first: period, water/electricity previous/current/diff, tariffs,
+  period first: period, cold/hot water and electricity previous/current/diff, tariffs
+  (including exchange components),
   per-meter costs and total. The file is UTF-8 with BOM, semicolon-delimited
   with comma decimals, so it opens correctly in Excel/LibreOffice under
   RU/ET locales; headers follow the current interface language.
@@ -27,17 +39,31 @@ fully offline after the first load.
   Existing history is never wiped: a period already present is updated, new
   periods are added, the rest stays; the toast reports added/updated/skipped
   counts and offers undo. Headers in either RU or ET are accepted regardless
-  of interface language, as are comma-delimited files with dot decimals.
+  of interface language, as are comma-delimited files with dot decimals and
+  old 12-column exports from before hot water existed.
 - RU / ET interface switch, both persisted.
 - Light and dark themes with a header toggle; the choice is remembered and applied
   before the first paint so the app never flashes. Both share one minimal design:
   an airy sheet with hairline dividers, a single green accent and a huge total —
   near-white in light theme, deep neutral (`#14181f`) in dark.
-- A bar chart of the last twelve periods, switchable between €, m³ and kWh.
+- A bar chart of the last twelve periods, switchable between €, m³
+  (cold + hot water combined) and kWh.
 - A compact euro trend of the last six periods inside the total-to-pay panel,
   with a link that jumps to the full chart in the € view.
 - A sanity warning when a reading is several times the previous period or above a
   hard threshold, shown in the totals panel without blocking the save.
+- Monthly budget goal (€): progress bar against the current period total
+  and the forecast, remaining/over amount, green/amber/red status.
+- Split the total between flatmates: equal shares by headcount or custom
+  percentages, per-person amounts always sum exactly to the total, with a
+  copy/share text summary (RU/ET).
+- "Meter photo" per meter: take/attach a photo and type the digits while
+  looking at it (tap the photo to zoom). Where the browser supports the
+  native TextDetector API (Chrome/Android), digits are recognised and
+  prefilled into the current-reading field for you to verify — never
+  auto-saved. Tesseract.js is deliberately not bundled: its wasm + language
+  data would add megabytes to the offline precache for unreliable accuracy
+  on meter displays.
 - "Install app" button appears when the browser fires the install prompt.
 
 ## Project layout

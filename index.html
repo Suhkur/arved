@@ -80,21 +80,50 @@
             </div>
 
             <!-- Блок тарифов с быстрым редактированием -->
-            <div class="flex items-end justify-between gap-4 w-full mt-6">
+            <div class="flex flex-wrap items-end gap-x-4 gap-y-3 w-full mt-6">
                 <div class="flex flex-col">
                     <label for="waterTariff" class="text-xs font-semibold text-day-muted dark:text-night-muted">
-                        <span data-i18n="waterTariffLabel">Вода (€/м³)</span>
+                        <span data-i18n="waterTariffLabel">Хол. вода (€/м³)</span>
                     </label>
                     <input type="number" inputmode="decimal" id="waterTariff" step="0.001" min="0" value="2.31"
                         class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1.5 transition">
                 </div>
-                
+
                 <div class="flex flex-col">
-                    <label for="elecTariff" class="text-xs font-semibold text-day-muted dark:text-night-muted">
-                        <span data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
+                    <label for="hotTariff" class="text-xs font-semibold text-day-muted dark:text-night-muted">
+                        <span data-i18n="hotTariffLabel">Гор. вода (€/м³)</span>
                     </label>
-                    <input type="number" inputmode="decimal" id="elecTariff" step="0.001" min="0" value="0.24"
+                    <input type="number" inputmode="decimal" id="hotTariff" step="0.001" min="0" value="5.00"
                         class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1.5 transition">
+                </div>
+
+                <div class="flex flex-col">
+                    <span class="text-xs font-semibold text-day-muted dark:text-night-muted" data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
+                    <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full mt-1.5 w-fit" role="group" aria-label="Electricity tariff mode">
+                        <button type="button" id="elecModeFixedBtn" data-i18n="elecModeFixed" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Фиксированный</button>
+                        <button type="button" id="elecModeExchangeBtn" data-i18n="elecModeExchange" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Биржевой</button>
+                    </div>
+                    <input type="number" inputmode="decimal" id="elecTariff" step="0.001" min="0" value="0.24" aria-label="Electricity tariff"
+                        class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1.5 transition">
+                    <div id="exchangeFields" class="hidden flex-wrap gap-2 mt-1.5">
+                        <label class="flex flex-col text-[11px] font-semibold text-day-muted dark:text-night-muted">
+                            <span data-i18n="spotPriceLabel">Биржа, ср. за период</span>
+                            <input type="number" inputmode="decimal" id="spotPrice" step="0.001" min="0" value="0.10"
+                                class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1 transition">
+                        </label>
+                        <label class="flex flex-col text-[11px] font-semibold text-day-muted dark:text-night-muted">
+                            <span data-i18n="sellerMarginLabel">Маржа продавца</span>
+                            <input type="number" inputmode="decimal" id="sellerMargin" step="0.001" min="0" value="0.01"
+                                class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1 transition">
+                        </label>
+                        <label class="flex flex-col text-[11px] font-semibold text-day-muted dark:text-night-muted">
+                            <span data-i18n="networkFeeLabel">Сетевая плата</span>
+                            <input type="number" inputmode="decimal" id="networkFee" step="0.001" min="0" value="0.05"
+                                class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1 transition">
+                        </label>
+                    </div>
+                    <p id="exchangeHint" class="hidden text-[11px] text-day-muted dark:text-night-muted mt-1.5 max-w-[320px]" data-i18n="exchangeHint">Введите среднюю биржевую цену за период вручную (Elering / Nord Pool), приложение офлайн и цены само не тянет.</p>
+                    <p id="effectiveTariff" class="hidden text-xs font-semibold text-day-soft dark:text-night-soft mt-1.5"></p>
                 </div>
             </div>
         </header>
@@ -133,6 +162,21 @@
                 </div>
 
                 <!-- Ошибка валидации воды -->
+
+                <div class="mt-3">
+                    <button type="button" data-photo-btn="water" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                        <span data-i18n="photoBtn">Фото счётчика</span>
+                    </button>
+                    <input type="file" accept="image/*" capture="environment" data-photo-input="water" class="hidden" aria-hidden="true" tabindex="-1">
+                    <div data-photo-preview="water" class="hidden mt-3">
+                        <img data-photo-img="water" alt="" class="w-full max-h-72 object-contain rounded-[14px] border border-day-line dark:border-night-line cursor-zoom-in">
+                        <p data-photo-status="water" class="text-xs text-day-muted dark:text-night-muted mt-2"></p>
+                        <button type="button" data-photo-remove="water" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-2 py-1.5 rounded-full">
+                            <span data-i18n="photoRemove">Убрать фото</span>
+                        </button>
+                    </div>
+                </div>
+
                 <p id="waterError" class="hidden text-xs text-rose-600 dark:text-rose-400 mt-3 flex items-center gap-1.5">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     <span data-i18n="valError">Текущее значение меньше предыдущего</span>
@@ -148,6 +192,69 @@
                     <div class="text-right">
                         <span class="text-day-soft dark:text-night-soft" data-i18n="amount">Сумма</span>
                         <span id="waterCost" class="font-bold tabular-nums text-slate-900 dark:text-slate-100 text-lg">0.00 €</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Карточка: Горячая вода -->
+            <section class="border-t border-day-line dark:border-night-line py-5">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="text-day-muted dark:text-night-muted">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.5c-4.142 0-7.5-3.358-7.5-7.5 0-4.636 6.326-10.67 7.12-11.404a.56.56 0 01.76 0C13.174 3.33 19.5 9.364 19.5 14c0 4.142-3.358 7.5-7.5 7.5z"/>
+                                    <path stroke-linecap="round" d="M9.5 10.5c.8-.8.8-1.7 0-2.5M13.5 10.5c.8-.8.8-1.7 0-2.5"/>
+                                </svg>
+                            </div>
+                            <h2 class="font-bold text-[19px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="hotWater">Горячая вода</h2>
+                        </div>
+                        <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">m³</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="prevHot" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
+                            <input type="number" inputmode="decimal" id="prevHot" step="0.001" placeholder="0000.000"
+                                class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-base placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                        </div>
+                        <div>
+                            <label for="currHot" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
+                            <input type="number" inputmode="decimal" id="currHot" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
+                                class="w-full bg-emerald-50 dark:bg-emerald-500/10 border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-sm placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted outline-none ring-2 ring-emerald-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="mt-3">
+                    <button type="button" data-photo-btn="hot" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                        <span data-i18n="photoBtn">Фото счётчика</span>
+                    </button>
+                    <input type="file" accept="image/*" capture="environment" data-photo-input="hot" class="hidden" aria-hidden="true" tabindex="-1">
+                    <div data-photo-preview="hot" class="hidden mt-3">
+                        <img data-photo-img="hot" alt="" class="w-full max-h-72 object-contain rounded-[14px] border border-day-line dark:border-night-line cursor-zoom-in">
+                        <p data-photo-status="hot" class="text-xs text-day-muted dark:text-night-muted mt-2"></p>
+                        <button type="button" data-photo-remove="hot" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-2 py-1.5 rounded-full">
+                            <span data-i18n="photoRemove">Убрать фото</span>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="hotError" class="hidden text-xs text-rose-600 dark:text-rose-400 mt-3 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span data-i18n="valError">Текущее значение меньше предыдущего</span>
+                </p>
+
+                <div class="mt-4 flex items-baseline justify-between text-[15px]">
+                    <div>
+                        <span class="text-day-soft dark:text-night-soft" data-i18n="consumption">Расход</span>
+                        <span id="hotDiff" class="font-bold tabular-nums text-slate-900 dark:text-slate-100 text-lg">0.000 m³</span>
+                        <span id="hotTrend" class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1 block"></span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-day-soft dark:text-night-soft" data-i18n="amount">Сумма</span>
+                        <span id="hotCost" class="font-bold tabular-nums text-slate-900 dark:text-slate-100 text-lg">0.00 €</span>
                     </div>
                 </div>
             </section>
@@ -183,6 +290,21 @@
                 </div>
 
                 <!-- Ошибка валидации электричества -->
+
+                <div class="mt-3">
+                    <button type="button" data-photo-btn="elec" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                        <span data-i18n="photoBtn">Фото счётчика</span>
+                    </button>
+                    <input type="file" accept="image/*" capture="environment" data-photo-input="elec" class="hidden" aria-hidden="true" tabindex="-1">
+                    <div data-photo-preview="elec" class="hidden mt-3">
+                        <img data-photo-img="elec" alt="" class="w-full max-h-72 object-contain rounded-[14px] border border-day-line dark:border-night-line cursor-zoom-in">
+                        <p data-photo-status="elec" class="text-xs text-day-muted dark:text-night-muted mt-2"></p>
+                        <button type="button" data-photo-remove="elec" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-2 py-1.5 rounded-full">
+                            <span data-i18n="photoRemove">Убрать фото</span>
+                        </button>
+                    </div>
+                </div>
+
                 <p id="elecError" class="hidden text-xs text-rose-600 dark:text-rose-400 mt-3 flex items-center gap-1.5">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     <span data-i18n="valError">Текущее значение меньше предыдущего</span>
@@ -209,6 +331,19 @@
                 <div>
                     <span class="text-[13px] font-semibold text-day-muted dark:text-night-muted" data-i18n="totalToPay">Итого к оплате</span>
                     <div id="totalCost" class="text-[56px] sm:text-[64px] font-bold leading-none tracking-[-0.05em] tabular-nums text-slate-900 dark:text-slate-100 mt-1">0.00 €</div>
+                    <p id="forecastLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-2"></p>
+                    <div class="mt-5 max-w-md">
+                        <label for="budgetGoal" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="budgetGoalLabel">Цель-бюджет на месяц (€)</label>
+                        <input type="number" inputmode="decimal" id="budgetGoal" step="1" min="0" placeholder="80"
+                            class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3 py-2 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                        <div id="budgetBlock" class="hidden mt-3">
+                            <div class="h-2.5 rounded-full bg-day-pill dark:bg-night-pill overflow-hidden">
+                                <div id="budgetBar" class="h-full rounded-full bg-emerald-500 transition-all" style="width:0%"></div>
+                            </div>
+                            <p id="budgetText" class="text-xs font-semibold mt-2"></p>
+                            <p id="budgetForecastText" class="text-xs text-day-muted dark:text-night-muted mt-0.5"></p>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mt-6">
@@ -242,6 +377,27 @@
                 </svg>
                 <span id="sanityText"></span>
             </div>
+        </section>
+
+
+        <!-- Деление счёта между соседями -->
+        <section class="border-t border-day-line dark:border-night-line py-6">
+            <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="splitTitle">Разделить счёт</h2>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <div>
+                    <label for="splitPeople" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitPeople">Человек</label>
+                    <input type="number" inputmode="numeric" id="splitPeople" step="1" min="1" max="20" value="2"
+                        class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <div>
+                    <label for="splitShares" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitShares">Доли % (необязательно)</label>
+                    <input type="text" inputmode="decimal" id="splitShares" placeholder="50, 50" data-i18n-placeholder="splitSharesPlaceholder"
+                        class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+            </div>
+            <div id="splitResult" class="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100"></div>
+            <button id="splitCopyBtn" type="button" data-i18n="splitCopyBtn"
+                class="mt-3 text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Скопировать сводку</button>
         </section>
 
         <!-- История расчётов -->
@@ -304,6 +460,11 @@
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
                 <div>
+                    <label for="baseHot" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseHot">Горячая вода (м³)</label>
+                    <input type="number" inputmode="decimal" id="baseHot" step="0.001" placeholder="0.000"
+                        class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <div>
                     <label for="baseElec" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
                     <input type="number" inputmode="decimal" id="baseElec" step="1" placeholder="0"
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
@@ -313,6 +474,7 @@
             <div class="mt-4 pt-3.5 border-t border-day-line dark:border-night-line flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
                 <span class="text-day-muted dark:text-night-muted" data-i18n="sinceMoveIn">С заселения</span>
                 <span id="sinceWater" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">—</span>
+                <span id="sinceHot" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">—</span>
                 <span id="sinceElec" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">—</span>
             </div>
         </section>
@@ -371,9 +533,35 @@
         const I18N = {
             ru: {
                 appTitle: 'Счётчики и расчёт',
-                waterTariffLabel: 'Вода (€/м³)',
+                waterTariffLabel: 'Хол. вода (€/м³)',
+                hotTariffLabel: 'Гор. вода (€/м³)',
                 elecTariffLabel: 'Свет (€/кВт·ч)',
+                elecModeFixed: 'Фиксированный',
+                elecModeExchange: 'Биржевой',
+                spotPriceLabel: 'Биржа, ср. за период',
+                sellerMarginLabel: 'Маржа продавца',
+                networkFeeLabel: 'Сетевая плата',
+                exchangeHint: 'Введите среднюю биржевую цену за период вручную (Elering / Nord Pool), приложение офлайн и цены само не тянет.',
+                effectiveTariff: 'Итоговый тариф: {value} €/кВт·ч',
                 coldWater: 'Холодная вода',
+                hotWater: 'Горячая вода',
+                photoBtn: 'Фото счётчика',
+                photoRemove: 'Убрать фото',
+                photoHint: 'Сверьте цифры с фото и введите показание вручную.',
+                photoRecognized: 'Распознано: {value}. Проверьте цифры перед сохранением!',
+                photoNotRecognized: 'Цифры автоматически не распознались. Сверьте с фото и введите вручную.',
+                budgetGoalLabel: 'Цель-бюджет на месяц (€)',
+                budgetRemaining: 'Осталось {value} € из {goal} € ({percent}%)',
+                budgetOver: 'Превышение на {value} € из {goal} € ({percent}%)',
+                budgetForecast: 'Прогноз: {percent}% бюджета',
+                splitTitle: 'Разделить счёт',
+                splitPeople: 'Человек',
+                splitShares: 'Доли % (необязательно)',
+                splitSharesPlaceholder: 'напр. 60, 40',
+                splitCopyBtn: 'Скопировать сводку',
+                splitPerson: 'Человек {n}',
+                splitSummaryTitle: 'Счётчики {period}: итого {total} €',
+                toastSplitCopied: 'Сводка скопирована',
                 electricity: 'Электричество',
                 prevReading: 'Предыдущее показание',
                 currReading: 'Текущее показание',
@@ -382,6 +570,9 @@
                 consumption: 'Расход',
                 amount: 'Сумма',
                 totalToPay: 'Итого к оплате',
+                forecastNext: 'Прогноз на следующий период: ~{value} €',
+                forecastBasisYear: '(как в том же месяце год назад)',
+                forecastBasisAvg: '(среднее за {count} периода)',
                 periodPlaceholder: 'Период (напр. Декабрь 2026)',
                 saveBtn: 'Сохранить и перенести',
                 historyTitle: 'История показаний',
@@ -397,7 +588,7 @@
                 toastCsvImportEmpty: 'Файл пустой — импортировать нечего',
                 toastCsvImportNoValid: 'В файле нет корректных записей (пропущено строк: {skipped}), история не изменена',
                 toastCsvImportTooBig: 'Файл слишком большой для импорта истории',
-                csvHeaders: ['Период', 'Вода, предыдущее (м³)', 'Вода, текущее (м³)', 'Вода, расход (м³)', 'Тариф воды (€/м³)', 'Сумма за воду (€)', 'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)', 'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Итого (€)'],
+                csvHeaders: ['Период', 'Холодная вода, предыдущее (м³)', 'Холодная вода, текущее (м³)', 'Холодная вода, расход (м³)', 'Тариф холодной воды (€/м³)', 'Сумма за холодную воду (€)', 'Горячая вода, предыдущее (м³)', 'Горячая вода, текущее (м³)', 'Горячая вода, расход (м³)', 'Тариф горячей воды (€/м³)', 'Сумма за горячую воду (€)', 'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)', 'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Тип тарифа электричества', 'Биржевая цена (€/kWh)', 'Маржа продавца (€/kWh)', 'Сетевая плата (€/kWh)', 'Итого (€)'],
                 resetBtn: 'Сбросить к начальным',
                 resetConfirmTitle: 'Сбросить данные?',
                 resetConfirmBody: 'История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.',
@@ -410,7 +601,8 @@
                 emptyHistory: 'История расчётов пуста',
                 baseTitle: 'Показания при заселении',
                 baseHint: 'Точка отсчёта для расхода с момента заселения',
-                baseWater: 'Вода (м³)',
+                baseWater: 'Холодная вода (м³)',
+                baseHot: 'Горячая вода (м³)',
                 baseElec: 'Электричество (kWh)',
                 sinceMoveIn: 'С заселения',
                 chartTitle: 'Расход по месяцам',
@@ -435,9 +627,35 @@
             },
             et: {
                 appTitle: 'Näidud ja arvestus',
-                waterTariffLabel: 'Vesi (€/m³)',
+                waterTariffLabel: 'Külm vesi (€/m³)',
+                hotTariffLabel: 'Soe vesi (€/m³)',
                 elecTariffLabel: 'Elekter (€/kWh)',
+                elecModeFixed: 'Fikseeritud',
+                elecModeExchange: 'Börsi',
+                spotPriceLabel: 'Börs, perioodi keskmine',
+                sellerMarginLabel: 'Müüja marginaal',
+                networkFeeLabel: 'Võrgutasu',
+                exchangeHint: 'Sisesta perioodi keskmine börsihind käsitsi (Elering / Nord Pool); rakendus töötab võrguühenduseta ega lae hindu ise.',
+                effectiveTariff: 'Lõplik tariif: {value} €/kWh',
                 coldWater: 'Külm vesi',
+                hotWater: 'Soe vesi',
+                photoBtn: 'Mõõturi foto',
+                photoRemove: 'Eemalda foto',
+                photoHint: 'Kontrolli numbreid foto järgi ja sisesta näit käsitsi.',
+                photoRecognized: 'Tuvastatud: {value}. Kontrolli numbreid enne salvestamist!',
+                photoNotRecognized: 'Numbreid ei õnnestunud automaatselt tuvastada. Kontrolli foto järgi ja sisesta käsitsi.',
+                budgetGoalLabel: 'Kuu eelarve eesmärk (€)',
+                budgetRemaining: 'Jäänud {value} € / {goal} € ({percent}%)',
+                budgetOver: 'Üle eelarve {value} € / {goal} € ({percent}%)',
+                budgetForecast: 'Prognoos: {percent}% eelarvest',
+                splitTitle: 'Jaga arve',
+                splitPeople: 'Inimesi',
+                splitShares: 'Osad % (valikuline)',
+                splitSharesPlaceholder: 'nt 60, 40',
+                splitCopyBtn: 'Kopeeri kokkuvõte',
+                splitPerson: 'Inimene {n}',
+                splitSummaryTitle: 'Näidud {period}: kokku {total} €',
+                toastSplitCopied: 'Kokkuvõte kopeeritud',
                 electricity: 'Elekter',
                 prevReading: 'Eelmine näit',
                 currReading: 'Praegune näit',
@@ -446,6 +664,9 @@
                 consumption: 'Tarbimine',
                 amount: 'Summa',
                 totalToPay: 'Kokku tasuda',
+                forecastNext: 'Järgmise perioodi prognoos: ~{value} €',
+                forecastBasisYear: '(nagu samal kuul aasta tagasi)',
+                forecastBasisAvg: '({count} perioodi keskmine)',
                 periodPlaceholder: 'Periood (nt Detsember 2026)',
                 saveBtn: 'Salvesta ja kanna üle',
                 historyTitle: 'Näitude ajalugu',
@@ -461,7 +682,7 @@
                 toastCsvImportEmpty: 'Fail on tühi — pole midagi importida',
                 toastCsvImportNoValid: 'Failis pole korrektseid kirjeid (vahele jäetud ridu: {skipped}), ajalugu ei muudetud',
                 toastCsvImportTooBig: 'Fail on ajaloo importimiseks liiga suur',
-                csvHeaders: ['Periood', 'Vesi, eelmine (m³)', 'Vesi, praegune (m³)', 'Vesi, tarbimine (m³)', 'Vee tariif (€/m³)', 'Vee summa (€)', 'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Kokku (€)'],
+                csvHeaders: ['Periood', 'Külm vesi, eelmine (m³)', 'Külm vesi, praegune (m³)', 'Külm vesi, tarbimine (m³)', 'Külma vee tariif (€/m³)', 'Külma vee summa (€)', 'Soe vesi, eelmine (m³)', 'Soe vesi, praegune (m³)', 'Soe vesi, tarbimine (m³)', 'Sooja vee tariif (€/m³)', 'Sooja vee summa (€)', 'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Elektri tariifi tüüp', 'Börsihind (€/kWh)', 'Müüja marginaal (€/kWh)', 'Võrgutasu (€/kWh)', 'Kokku (€)'],
                 resetBtn: 'Taasta algandmed',
                 resetConfirmTitle: 'Kas taastada algandmed?',
                 resetConfirmBody: 'Näitude ajalugu kustutatakse ja näidud taastatakse sissekolimise väärtustele. Seda ei saa tagasi võtta.',
@@ -474,7 +695,8 @@
                 emptyHistory: 'Näitude ajalugu on tühi',
                 baseTitle: 'Algnäidud sissekolimisel',
                 baseHint: 'Võrdluspunkt tarbimisele alates sissekolimisest',
-                baseWater: 'Vesi (m³)',
+                baseWater: 'Külm vesi (m³)',
+                baseHot: 'Soe vesi (m³)',
                 baseElec: 'Elekter (kWh)',
                 sinceMoveIn: 'Sissekolimisest',
                 chartTitle: 'Tarbimine kuude kaupa',
@@ -505,7 +727,7 @@
 
         // Показания счётчиков на момент заселения — точка отсчёта.
         // По умолчанию пусто: пользователь вводит свои значения из акта.
-        const BASE_DEFAULTS = { water: 0, elec: 0 };
+        const BASE_DEFAULTS = { water: 0, elec: 0, hot: 0 };
         const STORAGE_KEY_BASE = 'tallinn_local_base_v3';
 
         // DOM-элементы
@@ -513,15 +735,39 @@
             langRuBtn: document.getElementById('langRuBtn'),
             langEtBtn: document.getElementById('langEtBtn'),
             waterTariff: document.getElementById('waterTariff'),
+            hotTariff: document.getElementById('hotTariff'),
             elecTariff: document.getElementById('elecTariff'),
+            elecModeFixedBtn: document.getElementById('elecModeFixedBtn'),
+            elecModeExchangeBtn: document.getElementById('elecModeExchangeBtn'),
+            exchangeFields: document.getElementById('exchangeFields'),
+            exchangeHint: document.getElementById('exchangeHint'),
+            effectiveTariff: document.getElementById('effectiveTariff'),
+            spotPrice: document.getElementById('spotPrice'),
+            sellerMargin: document.getElementById('sellerMargin'),
+            networkFee: document.getElementById('networkFee'),
             prevWater: document.getElementById('prevWater'),
             currWater: document.getElementById('currWater'),
+            prevHot: document.getElementById('prevHot'),
+            currHot: document.getElementById('currHot'),
             prevElec: document.getElementById('prevElec'),
             currElec: document.getElementById('currElec'),
             waterError: document.getElementById('waterError'),
+            hotError: document.getElementById('hotError'),
             elecError: document.getElementById('elecError'),
             waterDiff: document.getElementById('waterDiff'),
             waterCost: document.getElementById('waterCost'),
+            hotDiff: document.getElementById('hotDiff'),
+            hotCost: document.getElementById('hotCost'),
+            forecastLine: document.getElementById('forecastLine'),
+            budgetGoal: document.getElementById('budgetGoal'),
+            budgetBlock: document.getElementById('budgetBlock'),
+            budgetBar: document.getElementById('budgetBar'),
+            budgetText: document.getElementById('budgetText'),
+            budgetForecastText: document.getElementById('budgetForecastText'),
+            splitPeople: document.getElementById('splitPeople'),
+            splitShares: document.getElementById('splitShares'),
+            splitResult: document.getElementById('splitResult'),
+            splitCopyBtn: document.getElementById('splitCopyBtn'),
             elecDiff: document.getElementById('elecDiff'),
             elecCost: document.getElementById('elecCost'),
             sanityWarn: document.getElementById('sanityWarn'),
@@ -535,10 +781,13 @@
             miniChartAxis: document.getElementById('miniChartAxis'),
             miniChartMore: document.getElementById('miniChartMore'),
             baseWater: document.getElementById('baseWater'),
+            baseHot: document.getElementById('baseHot'),
             baseElec: document.getElementById('baseElec'),
             sinceWater: document.getElementById('sinceWater'),
+            sinceHot: document.getElementById('sinceHot'),
             sinceElec: document.getElementById('sinceElec'),
             waterTrend: document.getElementById('waterTrend'),
+            hotTrend: document.getElementById('hotTrend'),
             elecTrend: document.getElementById('elecTrend'),
             totalCost: document.getElementById('totalCost'),
             periodLabel: document.getElementById('periodLabel'),
@@ -590,6 +839,24 @@
                     localStorage.setItem(THEME_KEY, theme);
                 } catch (e) {}
             }
+        }
+
+        // Тип тарифа электричества: фиксированный пакет или биржевой
+        // (средняя цена Nord Pool за период вводится вручную).
+        let elecTariffMode = 'fixed';
+
+        function applyElecMode(mode) {
+            elecTariffMode = mode === 'exchange' ? 'exchange' : 'fixed';
+            const exchange = elecTariffMode === 'exchange';
+            const active = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const idle = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            els.elecModeFixedBtn.className = exchange ? idle : active;
+            els.elecModeExchangeBtn.className = exchange ? active : idle;
+            els.elecTariff.classList.toggle('hidden', exchange);
+            els.exchangeFields.classList.toggle('hidden', !exchange);
+            els.exchangeFields.classList.toggle('flex', exchange);
+            els.exchangeHint.classList.toggle('hidden', !exchange);
+            els.effectiveTariff.classList.toggle('hidden', !exchange);
         }
 
         // Переключение языка интерфейса
@@ -692,13 +959,14 @@
         }
 
         // Предупреждение о подозрительно большом расходе
-        function checkSanity(waterDiff, elecDiff) {
-            const names = { water: t('coldWater'), elec: t('electricity') };
+        function checkSanity(waterDiff, elecDiff, hotDiff) {
+            const names = { water: t('coldWater'), hot: t('hotWater'), elec: t('electricity') };
             const hardUnit = {
                 water: (v) => `${fmtWater(v)} m³`,
+                hot: (v) => `${fmtWater(v)} m³`,
                 elec: (v) => `${Math.round(v)} kWh`
             };
-            const items = Calc.sanityIssues(waterDiff, elecDiff, historyData).map(issue =>
+            const items = Calc.sanityIssues(waterDiff, elecDiff, historyData, hotDiff).map(issue =>
                 issue.type === 'jump'
                     ? `${names[issue.kind]}: ×${issue.factor.toFixed(1)} ${t('sanityTimes')}`
                     : `${names[issue.kind]}: ${hardUnit[issue.kind](issue.diff)}`
@@ -716,25 +984,26 @@
 
         // Показания при заселении
         function readBase() {
-            return Calc.parseBase(els.baseWater.value, els.baseElec.value, BASE_DEFAULTS);
+            return Calc.parseBase(els.baseWater.value, els.baseElec.value, BASE_DEFAULTS, els.baseHot.value);
         }
 
         // Пока предыдущее показание повторяет базовое, держим их синхронными
-        const baseMirror = { water: '', elec: '' };
+        const baseMirror = { water: '', elec: '', hot: '' };
 
         function syncBaseMirror() {
             baseMirror.water = els.baseWater.value;
             baseMirror.elec = els.baseElec.value;
+            baseMirror.hot = els.baseHot.value;
         }
 
         function handleBaseInput(kind) {
-            const baseEl = kind === 'water' ? els.baseWater : els.baseElec;
-            const prevEl = kind === 'water' ? els.prevWater : els.prevElec;
+            const baseEl = kind === 'water' ? els.baseWater : kind === 'hot' ? els.baseHot : els.baseElec;
+            const prevEl = kind === 'water' ? els.prevWater : kind === 'hot' ? els.prevHot : els.prevElec;
             const mirrored = prevEl.value.trim() === '' || prevEl.value === baseMirror[kind];
 
             if (mirrored) {
                 const parsed = parseFloat(baseEl.value);
-                prevEl.value = isNaN(parsed) ? '' : (kind === 'water' ? fmtWater(parsed) : String(Math.round(parsed)));
+                prevEl.value = isNaN(parsed) ? '' : (kind === 'elec' ? String(Math.round(parsed)) : fmtWater(parsed));
             }
 
             baseMirror[kind] = baseEl.value;
@@ -747,17 +1016,21 @@
             try {
                 localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify({
                     water: els.baseWater.value,
-                    elec: els.baseElec.value
+                    elec: els.baseElec.value,
+                    hot: els.baseHot.value
                 }));
             } catch (e) {}
         }
 
         // Расход с момента заселения
-        function updateSinceMoveIn(pWater, cWater, pElec, cElec) {
-            const since = Calc.sinceMoveIn(readBase(), pWater, cWater, pElec, cElec);
+        function updateSinceMoveIn(pWater, cWater, pElec, cElec, pHot, cHot) {
+            const since = Calc.sinceMoveIn(readBase(), pWater, cWater, pElec, cElec, pHot, cHot);
 
             els.sinceWater.textContent = since.water !== null
                 ? `${fmtWater(since.water)} m³`
+                : t('noData');
+            els.sinceHot.textContent = since.hot !== null
+                ? `${fmtWater(since.hot)} m³`
                 : t('noData');
             els.sinceElec.textContent = since.elec !== null
                 ? `${Math.round(since.elec)} kWh`
@@ -769,36 +1042,204 @@
             return Calc.nextPeriodName(fromLabel, t('months'));
         }
 
+        // Прогноз следующего счёта по истории (логика — в calc.js)
+        function renderForecast() {
+            const forecast = Calc.forecastNextPeriod(historyData);
+            if (!forecast) {
+                els.forecastLine.classList.add('hidden');
+                els.forecastLine.textContent = '';
+                return;
+            }
+            const basis = forecast.basis === 'same-month-last-year'
+                ? t('forecastBasisYear')
+                : t('forecastBasisAvg').replace('{count}', forecast.periodsUsed);
+            els.forecastLine.textContent =
+                `${t('forecastNext').replace('{value}', fmtMoney(forecast.amount))} ${basis}`;
+            els.forecastLine.classList.remove('hidden');
+        }
+
+        // Деление счёта: равные доли или свои проценты
+        function currentSplit(total) {
+            const sharesText = els.splitShares.value.trim();
+            let shares = sharesText
+                ? sharesText.split(/[,;\s]+/).map(v => parseFloat(v.replace(',', '.'))).filter(v => v > 0)
+                : [];
+            if (shares.length === 0) {
+                const people = Math.min(20, Math.max(1, parseInt(els.splitPeople.value, 10) || 1));
+                shares = Array(people).fill(1);
+            }
+            return Calc.splitBill(total, shares);
+        }
+
+        function renderSplit(total) {
+            const parts = currentSplit(total);
+            els.splitResult.innerHTML = parts.map((amount, i) =>
+                `<div class="flex items-baseline justify-between py-1">
+                    <span class="text-day-soft dark:text-night-soft">${t('splitPerson').replace('{n}', i + 1)}</span>
+                    <span class="tabular-nums">${fmtMoney(amount)} €</span>
+                </div>`).join('');
+            return parts;
+        }
+
+        async function copySplitSummary() {
+            const state = calculate();
+            const parts = currentSplit(state.total);
+            const period = els.periodLabel.value.trim() || getDefaultPeriodName();
+            const lines = [
+                t('splitSummaryTitle').replace('{period}', period).replace('{total}', fmtMoney(state.total)),
+                ...parts.map((amount, i) =>
+                    `${t('splitPerson').replace('{n}', i + 1)}: ${fmtMoney(amount)} €`)
+            ];
+            const text = lines.join('\n');
+            try {
+                if (navigator.share) {
+                    await navigator.share({ text });
+                    return;
+                }
+                throw new Error('no share');
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch (err) {
+                    const area = document.createElement('textarea');
+                    area.value = text;
+                    document.body.appendChild(area);
+                    area.select();
+                    document.execCommand('copy');
+                    area.remove();
+                }
+                showToast(t('toastSplitCopied'));
+            }
+        }
+
+        // Фото счётчика: снимок рядом с полем ввода, чтобы вводить цифры,
+        // глядя на фото. Если браузер умеет TextDetector (Chrome/Android),
+        // пробуем распознать цифры и подставить в текущее показание —
+        // пользователь всегда проверяет и правит вручную, автосейва нет.
+        // Tesseract.js сознательно не тащим: мегабайты wasm+данных убили бы
+        // лёгкий офлайн-precache ради сомнительной точности на счётчиках.
+        function setupPhotoAssist(meter, currEl) {
+            const btn = document.querySelector(`[data-photo-btn="${meter}"]`);
+            const input = document.querySelector(`[data-photo-input="${meter}"]`);
+            const preview = document.querySelector(`[data-photo-preview="${meter}"]`);
+            const img = document.querySelector(`[data-photo-img="${meter}"]`);
+            const status = document.querySelector(`[data-photo-status="${meter}"]`);
+            const removeBtn = document.querySelector(`[data-photo-remove="${meter}"]`);
+            if (!btn || !input || !preview || !img) return;
+            let objectUrl = null;
+
+            btn.addEventListener('click', () => input.click());
+            img.addEventListener('click', () => {
+                img.classList.toggle('max-h-72');
+                img.classList.toggle('max-h-none');
+            });
+            removeBtn.addEventListener('click', () => {
+                preview.classList.add('hidden');
+                img.removeAttribute('src');
+                status.textContent = '';
+                input.value = '';
+                if (objectUrl) URL.revokeObjectURL(objectUrl);
+                objectUrl = null;
+            });
+            input.addEventListener('change', async () => {
+                const file = input.files && input.files[0];
+                input.value = '';
+                if (!file) return;
+                if (objectUrl) URL.revokeObjectURL(objectUrl);
+                objectUrl = URL.createObjectURL(file);
+                img.src = objectUrl;
+                preview.classList.remove('hidden');
+                status.textContent = t('photoHint');
+
+                if ('TextDetector' in window) {
+                    try {
+                        const bitmap = await createImageBitmap(file);
+                        const blocks = await new window.TextDetector().detect(bitmap);
+                        const text = blocks.map(b => b.rawValue || '').join(' ');
+                        const reading = Calc.extractReadingFromText(text);
+                        if (reading !== null) {
+                            currEl.value = reading;
+                            status.textContent = t('photoRecognized').replace('{value}', reading);
+                            calculate();
+                            saveLocalInputs();
+                        } else {
+                            status.textContent = t('photoNotRecognized');
+                        }
+                    } catch (e) {
+                        status.textContent = t('photoNotRecognized');
+                    }
+                }
+            });
+        }
+
+        function renderBudget(total) {
+            const forecast = Calc.forecastNextPeriod(historyData);
+            const progress = Calc.budgetProgress(total, els.budgetGoal.value, forecast ? forecast.amount : null);
+            if (!progress) {
+                els.budgetBlock.classList.add('hidden');
+                return;
+            }
+            els.budgetBlock.classList.remove('hidden');
+            els.budgetBar.style.width = `${Math.min(100, progress.percent)}%`;
+            els.budgetBar.className = `h-full rounded-full transition-all ${progress.status === 'over' ? 'bg-rose-500' : progress.percent >= 85 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+            const over = progress.status === 'over';
+            els.budgetText.textContent = t(over ? 'budgetOver' : 'budgetRemaining')
+                .replace('{value}', fmtMoney(Math.abs(progress.remaining)))
+                .replace('{goal}', fmtMoney(progress.goal))
+                .replace('{percent}', progress.percent);
+            els.budgetText.className = `text-xs font-semibold mt-2 ${over ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+            els.budgetForecastText.textContent = progress.forecastPercent === null
+                ? ''
+                : t('budgetForecast').replace('{percent}', progress.forecastPercent);
+        }
+
         // Основной расчёт и обновление UI
         function calculate() {
             const state = Calc.computeReadings({
                 waterTariff: els.waterTariff.value,
+                hotTariff: els.hotTariff.value,
                 elecTariff: els.elecTariff.value,
+                elecTariffMode,
+                spotPrice: els.spotPrice.value,
+                sellerMargin: els.sellerMargin.value,
+                networkFee: els.networkFee.value,
                 prevWater: els.prevWater.value,
                 currWater: els.currWater.value,
+                prevHot: els.prevHot.value,
+                currHot: els.currHot.value,
                 prevElec: els.prevElec.value,
                 currElec: els.currElec.value
             });
-            const { pWater, cWater, waterDiff, waterCost, pElec, cElec, elecDiff, elecCost, total } = state;
-            const hasWaterError = state.hasWaterError;
-            const hasElecError = state.hasElecError;
+            const { pWater, cWater, waterDiff, waterCost, pHot, cHot, hotDiff, hotCost, pElec, cElec, elecDiff, elecCost, total } = state;
 
-            els.waterError.classList.toggle('hidden', !hasWaterError);
-            els.elecError.classList.toggle('hidden', !hasElecError);
+            els.waterError.classList.toggle('hidden', !state.hasWaterError);
+            els.hotError.classList.toggle('hidden', !state.hasHotError);
+            els.elecError.classList.toggle('hidden', !state.hasElecError);
+            els.effectiveTariff.textContent =
+                t('effectiveTariff').replace('{value}', state.eTariff.toFixed(3));
 
             els.waterDiff.textContent = `${fmtWater(waterDiff)} m³`;
             els.waterCost.textContent = `${fmtMoney(waterCost)} €`;
+
+            els.hotDiff.textContent = `${fmtWater(hotDiff)} m³`;
+            els.hotCost.textContent = `${fmtMoney(hotCost)} €`;
 
             els.elecDiff.textContent = `${elecDiff} kWh`;
             els.elecCost.textContent = `${fmtMoney(elecCost)} €`;
 
             els.totalCost.textContent = `${fmtMoney(total)} €`;
 
-            updateSinceMoveIn(pWater, cWater, pElec, cElec);
-            checkSanity(waterDiff, elecDiff);
+            updateSinceMoveIn(pWater, cWater, pElec, cElec, pHot, cHot);
+            checkSanity(waterDiff, elecDiff, hotDiff);
+            renderForecast();
+            renderSplit(total);
+            renderBudget(total);
 
             const lastPeriod = historyData.find(x => x.waterDiff > 0);
+            const lastHotPeriod = historyData.find(x => x.hotDiff > 0);
             renderTrend(els.waterTrend, waterDiff, lastPeriod ? lastPeriod.waterDiff : 0);
+            renderTrend(els.hotTrend, hotDiff, lastHotPeriod ? lastHotPeriod.hotDiff : 0);
             renderTrend(els.elecTrend, elecDiff, lastPeriod ? lastPeriod.elecDiff : 0);
 
             return state;
@@ -829,11 +1270,23 @@
                 prevWater: state.pWater,
                 currWater: state.cWater,
                 waterDiff: state.waterDiff,
+                ...(state.hasHot ? {
+                    prevHot: state.pHot,
+                    currHot: state.cHot,
+                    hotDiff: state.hotDiff,
+                    hotTariff: state.hTariff
+                } : {}),
                 prevElec: Math.round(state.pElec),
                 currElec: Math.round(state.cElec),
                 elecDiff: state.elecDiff,
                 waterTariff: state.wTariff,
                 elecTariff: state.eTariff,
+                ...(state.elecTariffMode === 'exchange' ? {
+                    elecTariffMode: 'exchange',
+                    spotPrice: state.spotPrice,
+                    sellerMargin: state.sellerMargin,
+                    networkFee: state.networkFee
+                } : {}),
                 total: state.total
             };
 
@@ -842,6 +1295,10 @@
 
             els.prevWater.value = fmtWater(state.cWater);
             els.currWater.value = '';
+            if (state.hasHot) {
+                els.prevHot.value = fmtWater(state.cHot);
+                els.currHot.value = '';
+            }
             els.prevElec.value = String(Math.round(state.cElec));
             els.currElec.value = '';
             els.periodLabel.value = nextPeriodName(dateStr);
@@ -855,7 +1312,7 @@
         // График расхода по периодам
         const CHART_METRICS = {
             total: { field: 'total', unit: '€', format: (v) => `${fmtMoney(v)} €`, axis: (v) => fmtMoney(v) },
-            water: { field: 'waterDiff', unit: 'm³', format: (v) => `${fmtWater(v)} m³`, axis: (v) => fmtWater(v) },
+            water: { field: 'waterDiff', unit: 'm³', value: (item) => (Number(item.waterDiff) || 0) + (Number(item.hotDiff) || 0), format: (v) => `${fmtWater(v)} m³`, axis: (v) => fmtWater(v) },
             elec: { field: 'elecDiff', unit: 'kWh', format: (v) => `${Math.round(v)} kWh`, axis: (v) => String(Math.round(v)) }
         };
         let chartMetric = 'total';
@@ -886,7 +1343,7 @@
             els.chartSection.classList.remove('hidden');
 
             const metric = CHART_METRICS[chartMetric];
-            const values = entries.map(item => Math.max(0, Number(item[metric.field]) || 0));
+            const values = entries.map(item => Math.max(0, metric.value ? metric.value(item) : Number(item[metric.field]) || 0));
             const max = Math.max(...values, 0);
             const sum = values.reduce((a, b) => a + b, 0);
 
@@ -1056,6 +1513,11 @@
                 const waterInfo = `<span class="tabular-nums text-xs text-day-soft dark:text-night-soft block truncate">${fmtWater(item.prevWater)} → <span class="text-slate-900 dark:text-slate-100 font-semibold">${fmtWater(item.currWater)}</span></span>
                        <span class="text-emerald-600 dark:text-emerald-400 font-bold">+${fmtWater(item.waterDiff)} m³</span>`;
 
+                const hotInfo = item.prevHot !== undefined && item.currHot !== undefined
+                    ? `<span class="tabular-nums text-xs text-day-soft dark:text-night-soft block truncate">${fmtWater(item.prevHot)} → <span class="text-slate-900 dark:text-slate-100 font-semibold">${fmtWater(item.currHot)}</span></span>
+                       <span class="text-emerald-600 dark:text-emerald-400 font-bold">+${fmtWater(item.hotDiff || 0)} m³</span>`
+                    : `<span class="tabular-nums text-xs text-day-soft dark:text-night-soft block">${t('noData')}</span>`;
+
                 const elecInfo = `<span class="tabular-nums text-xs text-day-soft dark:text-night-soft block truncate">${item.prevElec} → <span class="text-slate-900 dark:text-slate-100 font-semibold">${item.currElec}</span></span>
                        <span class="text-emerald-600 dark:text-emerald-400 font-bold">+${item.elecDiff} kWh</span>`;
 
@@ -1068,10 +1530,14 @@
                             ${totalBadge}
                         </div>
 
-                        <div class="mt-2.5 grid grid-cols-2 gap-3 text-xs">
+                        <div class="mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                             <div class="min-w-0">
                                 <span class="text-[10px] uppercase tracking-wider text-day-muted dark:text-night-muted block mb-0.5">${t('coldWater')}</span>
                                 ${waterInfo}
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] uppercase tracking-wider text-day-muted dark:text-night-muted block mb-0.5">${t('hotWater')}</span>
+                                ${hotInfo}
                             </div>
                             <div class="min-w-0">
                                 <span class="text-[10px] uppercase tracking-wider text-day-muted dark:text-night-muted block mb-0.5">${t('electricity')}</span>
@@ -1109,12 +1575,23 @@
 
             els.prevWater.value = fmtWater(item.prevWater);
             els.currWater.value = fmtWater(item.currWater);
+            els.prevHot.value = item.prevHot !== undefined ? fmtWater(item.prevHot) : '';
+            els.currHot.value = item.currHot !== undefined ? fmtWater(item.currHot) : '';
             els.prevElec.value = item.prevElec;
             els.currElec.value = item.currElec;
             els.periodLabel.value = item.date;
 
             if (item.waterTariff) els.waterTariff.value = item.waterTariff;
-            if (item.elecTariff) els.elecTariff.value = item.elecTariff;
+            if (item.hotTariff) els.hotTariff.value = item.hotTariff;
+            if (item.elecTariffMode === 'exchange') {
+                applyElecMode('exchange');
+                els.spotPrice.value = item.spotPrice ?? '';
+                els.sellerMargin.value = item.sellerMargin ?? '';
+                els.networkFee.value = item.networkFee ?? '';
+            } else {
+                applyElecMode('fixed');
+                if (item.elecTariff) els.elecTariff.value = item.elecTariff;
+            }
 
             calculate();
             saveLocalInputs();
@@ -1166,11 +1643,19 @@
             localStorage.removeItem(STORAGE_KEY_INPUTS);
 
             els.waterTariff.value = '2.31';
+            els.hotTariff.value = '5.00';
             els.elecTariff.value = '0.24';
+            applyElecMode('fixed');
+            els.spotPrice.value = '0.10';
+            els.sellerMargin.value = '0.01';
+            els.networkFee.value = '0.05';
             els.baseWater.value = '';
+            els.baseHot.value = '';
             els.baseElec.value = '';
             els.prevWater.value = '';
             els.currWater.value = '';
+            els.prevHot.value = '';
+            els.currHot.value = '';
             els.prevElec.value = '';
             els.currElec.value = '';
             els.periodLabel.value = getDefaultPeriodName();
@@ -1186,12 +1671,22 @@
             try {
                 localStorage.setItem(STORAGE_KEY_INPUTS, JSON.stringify({
                     waterTariff: els.waterTariff.value,
+                    hotTariff: els.hotTariff.value,
                     elecTariff: els.elecTariff.value,
+                    elecTariffMode,
+                    spotPrice: els.spotPrice.value,
+                    sellerMargin: els.sellerMargin.value,
+                    networkFee: els.networkFee.value,
                     prevWater: els.prevWater.value,
                     currWater: els.currWater.value,
+                    prevHot: els.prevHot.value,
+                    currHot: els.currHot.value,
                     prevElec: els.prevElec.value,
                     currElec: els.currElec.value,
-                    periodLabel: els.periodLabel.value
+                    periodLabel: els.periodLabel.value,
+                    splitPeople: els.splitPeople.value,
+                    splitShares: els.splitShares.value,
+                    budgetGoal: els.budgetGoal.value
                 }));
             } catch (e) {}
         }
@@ -1217,15 +1712,25 @@
         });
 
         els.baseWater.addEventListener('input', () => handleBaseInput('water'));
+        els.baseHot.addEventListener('input', () => handleBaseInput('hot'));
         els.baseElec.addEventListener('input', () => handleBaseInput('elec'));
 
-        [els.waterTariff, els.elecTariff, els.prevWater, els.currWater, els.prevElec, els.currElec, els.periodLabel].forEach(input => {
+        [els.waterTariff, els.hotTariff, els.elecTariff, els.spotPrice, els.sellerMargin, els.networkFee, els.prevWater, els.currWater, els.prevHot, els.currHot, els.prevElec, els.currElec, els.periodLabel].forEach(input => {
             input.addEventListener('input', () => {
                 calculate();
                 saveLocalInputs();
             });
         });
 
+        els.elecModeFixedBtn.addEventListener('click', () => { applyElecMode('fixed'); calculate(); saveLocalInputs(); });
+        els.elecModeExchangeBtn.addEventListener('click', () => { applyElecMode('exchange'); calculate(); saveLocalInputs(); });
+        [els.splitPeople, els.splitShares, els.budgetGoal].forEach(input => {
+            input.addEventListener('input', () => { calculate(); saveLocalInputs(); });
+        });
+        els.splitCopyBtn.addEventListener('click', copySplitSummary);
+        setupPhotoAssist('water', els.currWater);
+        setupPhotoAssist('hot', els.currHot);
+        setupPhotoAssist('elec', els.currElec);
         els.saveBtn.addEventListener('click', handleSaveRecord);
         els.exportCsvBtn.addEventListener('click', handleExportCsv);
         els.importCsvBtn.addEventListener('click', () => els.importCsvInput.click());
@@ -1295,14 +1800,17 @@
                 if (savedBase) {
                     base = {
                         water: parseFloat(savedBase.water),
-                        elec: parseFloat(savedBase.elec)
+                        elec: parseFloat(savedBase.elec),
+                        hot: parseFloat(savedBase.hot)
                     };
                     if (isNaN(base.water)) base.water = BASE_DEFAULTS.water;
                     if (isNaN(base.elec)) base.elec = BASE_DEFAULTS.elec;
+                    if (isNaN(base.hot)) base.hot = BASE_DEFAULTS.hot;
                 }
             } catch (e) {}
 
             els.baseWater.value = base.water > 0 ? String(base.water) : '';
+            els.baseHot.value = base.hot > 0 ? String(base.hot) : '';
             els.baseElec.value = base.elec > 0 ? String(base.elec) : '';
             syncBaseMirror();
 
@@ -1310,19 +1818,31 @@
                 const savedInputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS));
                 if (savedInputs) {
                     els.waterTariff.value = savedInputs.waterTariff ?? '2.31';
+                    els.hotTariff.value = savedInputs.hotTariff ?? '5.00';
                     els.elecTariff.value = savedInputs.elecTariff ?? '0.24';
+                    applyElecMode(savedInputs.elecTariffMode);
+                    els.spotPrice.value = savedInputs.spotPrice ?? '0.10';
+                    els.sellerMargin.value = savedInputs.sellerMargin ?? '0.01';
+                    els.networkFee.value = savedInputs.networkFee ?? '0.05';
                     els.prevWater.value = savedInputs.prevWater ?? (base.water > 0 ? fmtWater(base.water) : '');
                     els.currWater.value = savedInputs.currWater ?? '';
+                    els.prevHot.value = savedInputs.prevHot ?? (base.hot > 0 ? fmtWater(base.hot) : '');
+                    els.currHot.value = savedInputs.currHot ?? '';
                     els.prevElec.value = savedInputs.prevElec ?? (base.elec > 0 ? String(base.elec) : '');
                     els.currElec.value = savedInputs.currElec ?? '';
                     els.periodLabel.value = savedInputs.periodLabel ?? getDefaultPeriodName();
+                    els.splitPeople.value = savedInputs.splitPeople ?? '2';
+                    els.splitShares.value = savedInputs.splitShares ?? '';
+                    els.budgetGoal.value = savedInputs.budgetGoal ?? '';
                 } else {
                     els.prevWater.value = base.water > 0 ? fmtWater(base.water) : '';
+                    els.prevHot.value = base.hot > 0 ? fmtWater(base.hot) : '';
                     els.prevElec.value = base.elec > 0 ? String(base.elec) : '';
                     els.periodLabel.value = getDefaultPeriodName();
                 }
             } catch (e) {
                 els.prevWater.value = base.water > 0 ? fmtWater(base.water) : '';
+                els.prevHot.value = base.hot > 0 ? fmtWater(base.hot) : '';
                 els.prevElec.value = base.elec > 0 ? String(base.elec) : '';
                 els.periodLabel.value = getDefaultPeriodName();
             }
@@ -1331,6 +1851,7 @@
             renderHistory();
         }
 
+        applyElecMode(elecTariffMode);
         initApp();
 
         // Установка приложения на главный экран

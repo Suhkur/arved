@@ -6,7 +6,7 @@
    edit it by hand. Old caches are deleted on activate.
    ------------------------------------------------------------------ */
 
-const VERSION = 'arved-721286a6b1b3';
+const VERSION = 'arved-b23ad6566fe3';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
