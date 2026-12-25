@@ -49,8 +49,8 @@
   }
 
   body {
-    /* Keeps the last card clear of the iOS home indicator in standalone mode */
-    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    /* Keeps the sheet clear of the iOS home indicator in standalone mode */
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
