@@ -1,11 +1,12 @@
 /* ------------------------------------------------------------------
    Arved — service worker
    App shell is precached on install, so the calculator opens and works
-   with no network at all. Bump VERSION on every release; the old caches
-   are deleted on activate.
+   with no network at all. VERSION is a content hash of the precached
+   files, maintained by scripts/bump-sw.js (`npm run build`); do not
+   edit it by hand. Old caches are deleted on activate.
    ------------------------------------------------------------------ */
 
-const VERSION = 'arved-v1.6.0';
+const VERSION = 'arved-71a42239e0cd';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -14,6 +15,7 @@ const RUNTIME_CACHE = `${VERSION}-runtime`;
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './calc.js',
   './manifest.json',
   './css/app.css',
   './fonts/inter-latin.woff2',

@@ -17,6 +17,11 @@ fully offline after the first load.
   period label to the next month.
 - History is a card list that fits a phone screen, with load and delete per entry.
   Deleting shows an undo action in the toast for six seconds.
+- "Export CSV" in the history header downloads the whole history, oldest
+  period first: period, water/electricity previous/current/diff, tariffs,
+  per-meter costs and total. The file is UTF-8 with BOM, semicolon-delimited
+  with comma decimals, so it opens correctly in Excel/LibreOffice under
+  RU/ET locales; headers follow the current interface language.
 - RU / ET interface switch, both persisted.
 - Light and dark themes with a header toggle; the choice is remembered and applied
   before the first paint so the app never flashes.
@@ -30,7 +35,9 @@ fully offline after the first load.
 ## Project layout
 
 ```
-index.html            app markup + logic
+index.html            app markup + UI logic
+calc.js               pure calculation logic (shared with tests)
+test/*.test.js        calculation + CSV export tests, run with `npm test`
 manifest.json         install metadata, icons, colors
 sw.js                 service worker: precache + offline navigation
 css/app.css           compiled Tailwind output (committed, do not edit by hand)
@@ -74,14 +81,27 @@ Any static host works: GitHub Pages, Netlify, Cloudflare Pages, Vercel, a VPS.
 ## Releasing an update
 
 The service worker answers from cache first, so a browser will keep showing the
-old files until the cache version changes:
+old files until the cache version changes. That bump is automatic: `VERSION`
+in `sw.js` is a content hash of the precached files, maintained by
+`scripts/bump-sw.js` — never edit it by hand.
 
-1. `npm run build`
-2. Bump `VERSION` at the top of `sw.js` (e.g. `arved-v1.0.1`).
+1. `npm run release` — rebuilds the CSS, bumps `VERSION` if any shipped
+   file changed, and runs the tests. (`npm run build` alone does the first
+   two; `npm run bump-sw` only the bump.)
+2. Commit, including the updated `sw.js`.
 3. Deploy.
+
+If a shipped file changes without a bump, `npm test` fails with a
+"stale VERSION" message, so a forgotten bump cannot slip through.
 
 `index.html` registers the worker, and when a new version takes over it reloads
 the page once so the fresh shell is shown. Old caches are deleted on activation.
+
+## Tests
+
+```bash
+npm test              # calculation tests (plain Node, no dependencies)
+```
 
 ## Testing offline
 
