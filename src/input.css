@@ -78,3 +78,47 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Фирменная тема Arved: глубокий тёмно-зелёный лес, изумрудный акцент.
+   Надстройка над тёмной темой (html.dark.signature): разметка та же,
+   палитра ночных утилит перекрашивается здесь. Одна тема — подпись.
+   ------------------------------------------------------------------ */
+html.signature body {
+  background:
+    radial-gradient(120% 90% at 50% -10%, #0d4a2e 0%, #072a1b 45%, #03130c 100%)
+    #03130c;
+}
+html.signature .dark\:bg-night-bg { background-color: transparent; }
+html.signature .dark\:bg-night-sheet {
+  background: linear-gradient(180deg, #0b3524 0%, #082a1d 55%, #062117 100%);
+}
+html.signature .dark\:border-night-line { border-color: rgba(110, 231, 183, 0.14); }
+html.signature .dark\:bg-night-field { background-color: rgba(4, 32, 21, 0.72); }
+html.signature .dark\:bg-night-pill { background-color: rgba(4, 32, 21, 0.72); }
+html.signature .dark\:bg-night-active { background-color: #14663f; }
+html.signature .dark\:text-night-muted { color: #8fb8a4; }
+html.signature .dark\:text-night-soft { color: #b3d2c1; }
+html.signature .dark\:text-slate-100 { color: #f2fbf5; }
+html.signature .dark\:border-\[\#333c49\] { border-color: rgba(110, 231, 183, 0.28); }
+html.signature .dark\:border-\[\#20262f\] { border-color: rgba(110, 231, 183, 0.14); }
+html.signature .dark\:placeholder\:text-night-muted::placeholder { color: #7fa892; }
+html.signature .dark\:text-emerald-400 { color: #34d399; }
+html.signature .dark\:text-emerald-300 { color: #6ee7b7; }
+html.signature .dark\:bg-emerald-500\/10 { background-color: rgba(52, 211, 153, 0.13); }
+html.signature .dark\:bg-emerald-500 {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+}
+html.signature .dark\:hover\:bg-emerald-400:hover {
+  background: linear-gradient(135deg, #6ee7b7 0%, #10b981 100%);
+}
+html.signature .dark\:shadow-\[0_24px_60px_rgba\(0\,0\,0\,0\.5\)\] {
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(110, 231, 183, 0.10),
+    0 0 90px rgba(16, 185, 129, 0.14);
+}
+html.signature #totalCost {
+  background: linear-gradient(92deg, #ecfdf5 20%, #6ee7b7 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

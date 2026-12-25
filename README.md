@@ -53,10 +53,20 @@ fully offline after the first load.
   of interface language, as are comma-delimited files with dot decimals and
   old 12-column exports from before hot water existed.
 - RU / ET / EN interface switch, all persisted.
-- Light and dark themes with a header toggle; the choice is remembered and applied
-  before the first paint so the app never flashes. Both share one minimal design:
-  an airy sheet with hairline dividers, a single green accent and a huge total —
-  near-white in light theme, deep neutral (`#14181f`) in dark.
+- Three themes cycled by the header toggle: light, dark, and the signature
+  Arved theme — deep dark-green forest with a rich emerald accent and a
+  gradient total. The choice is remembered (and carried in the JSON backup)
+  and applied before the first paint so the app never flashes. All share one
+  minimal design: an airy sheet with hairline dividers, a single green accent
+  and a huge total — near-white in light, deep neutral (`#14181f`) in dark.
+- Simple / Advanced mode toggle. New users start in Simple: cold-water and
+  electricity tariffs and readings, total, forecast and history, plus a
+  first-run "do you have a hot water meter?" question that keeps the hot
+  section visible if yes. Hot water, heating, other costs, exchange-tariff
+  fields, bill split and move-in base hide in Simple, but filled values
+  still count into the total, with an "including heating and other: X €"
+  line under it. Existing users with data keep the full view by default;
+  the mode and the hot-meter answer persist and travel in the backup.
 - A bar chart of the last twelve periods, switchable between € and kWh.
 - A sanity warning when a reading is several times the previous period or above a
   hard threshold, shown in the totals panel without blocking the save.

@@ -28,6 +28,9 @@
                     document.documentElement.classList.remove('dark');
                 } else {
                     document.documentElement.classList.add('dark');
+                    if (saved === 'signature') {
+                        document.documentElement.classList.add('signature');
+                    }
                 }
             } catch (e) {
                 document.documentElement.classList.add('dark');
@@ -57,6 +60,15 @@
                 <li><span class="font-bold text-emerald-600 dark:text-emerald-400">2.</span> <span data-i18n="emptyStep2">Введите предыдущие и текущие показания счётчиков.</span></li>
                 <li><span class="font-bold text-emerald-600 dark:text-emerald-400">3.</span> <span data-i18n="emptyStep3">Нажмите «Сохранить и перенести» — запись появится в истории.</span></li>
             </ol>
+        </div>
+
+        <!-- Первый запуск: есть ли счётчик горячей воды -->
+        <div id="hotMeterQuestion" class="hidden mb-6 rounded-[18px] border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-5 py-4">
+            <p class="font-bold text-[15px] text-slate-900 dark:text-slate-100" data-i18n="hotMeterQuestion">У тебя есть счётчик горячей воды?</p>
+            <div class="flex gap-2 mt-3">
+                <button type="button" id="hotMeterYesBtn" data-i18n="hotMeterYes" class="px-4 py-2.5 min-h-10 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white dark:text-[#06281c] text-sm font-bold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">Да</button>
+                <button type="button" id="hotMeterNoBtn" data-i18n="hotMeterNo" class="px-4 py-2.5 min-h-10 rounded-full border border-day-line dark:border-[#333c49] text-slate-900 dark:text-slate-100 text-sm font-bold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">Нет</button>
+            </div>
         </div>
 
         <!-- Шапка приложения и настройки тарифов -->
@@ -100,6 +112,12 @@
                 </div>
             </div>
 
+            <!-- Простой / расширенный режим -->
+            <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full mt-6 w-fit" role="group" aria-label="Interface mode">
+                <button type="button" id="modeSimpleBtn" aria-pressed="true" data-i18n="modeSimple" class="px-3.5 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer">Простой</button>
+                <button type="button" id="modeAdvancedBtn" aria-pressed="false" data-i18n="modeAdvanced" class="px-3.5 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer">Расширенный</button>
+            </div>
+
             <!-- Блок тарифов с быстрым редактированием -->
             <div class="flex flex-wrap items-end gap-x-4 gap-y-3 w-full mt-6">
                 <div class="flex flex-col">
@@ -110,7 +128,7 @@
                         class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1.5 transition">
                 </div>
 
-                <div class="flex flex-col">
+                <div class="flex flex-col" id="hotTariffWrap">
                     <label for="hotTariff" class="text-xs font-semibold text-day-muted dark:text-night-muted">
                         <span data-i18n="hotTariffLabel">Гор. вода (€/м³)</span>
                     </label>
@@ -120,7 +138,7 @@
 
                 <div class="flex flex-col">
                     <span class="text-xs font-semibold text-day-muted dark:text-night-muted" data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
-                    <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full mt-1.5 w-fit" role="group" aria-label="Electricity tariff mode">
+                    <div id="elecModeGroup" class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full mt-1.5 w-fit" role="group" aria-label="Electricity tariff mode">
                         <button type="button" id="elecModeFixedBtn" aria-pressed="true" aria-controls="exchangeFields" data-i18n="elecModeFixed" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">Фиксированный</button>
                         <button type="button" id="elecModeExchangeBtn" aria-pressed="false" aria-expanded="false" aria-controls="exchangeFields" data-i18n="elecModeExchange" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">Биржевой</button>
                     </div>
@@ -217,8 +235,8 @@
                 </div>
             </section>
 
-            <!-- Карточка: Горячая вода -->
-            <section class="border-t border-day-line dark:border-night-line py-5">
+            data-i18n="hotWater"
+            <section id="hotSection" class="border-t border-day-line dark:border-night-line py-5">
                 <div>
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2.5">
@@ -347,7 +365,7 @@
         </div>
 
             <!-- Отопление: по площади или фиксированная сумма -->
-            <section class="border-t border-day-line dark:border-night-line py-5">
+            <section id="heatingSection" class="border-t border-day-line dark:border-night-line py-5">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-bold text-[19px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="heating">Отопление</h2>
                     <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">€</span>
@@ -381,7 +399,7 @@
             </section>
 
             <!-- Прочие фиксированные расходы -->
-            <section class="border-t border-day-line dark:border-night-line py-5">
+            <section id="otherSection" class="border-t border-day-line dark:border-night-line py-5">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-bold text-[19px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="otherCosts">Прочие расходы</h2>
                     <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">€</span>
@@ -401,6 +419,7 @@
                 <div>
                     <span class="text-[13px] font-semibold text-day-muted dark:text-night-muted" data-i18n="totalToPay">Итого к оплате</span>
                     <div id="totalCost" class="text-[clamp(2.75rem,14vw,3.5rem)] sm:text-[64px] font-bold leading-none tracking-[-0.05em] tabular-nums break-words text-slate-900 dark:text-slate-100 mt-1">0.00 €</div>
+                    <p id="hiddenIncludedLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-2"></p>
                     <p id="forecastLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-2"></p>
                     <p id="yearlyLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-1"></p>
                 </div>
@@ -430,7 +449,7 @@
 
 
         <!-- Деление счёта между соседями -->
-        <section class="border-t border-day-line dark:border-night-line py-6">
+        <section id="splitSection" class="border-t border-day-line dark:border-night-line py-6">
             <button type="button" id="splitToggleBtn" aria-expanded="false" aria-controls="splitBody"
                 class="w-full flex items-center justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-[14px]">
                 <span class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="splitTitle">Разделить счёт</span>
@@ -528,7 +547,7 @@
         </section>
 
         <!-- Показания при заселении -->
-        <section class="border-t border-day-line dark:border-night-line py-6">
+        <section id="baseSection" class="border-t border-day-line dark:border-night-line py-6">
             <button type="button" id="baseToggleBtn" aria-expanded="true" aria-controls="baseBody"
                 class="w-full flex items-start justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-[14px]">
                 <span>
@@ -648,6 +667,7 @@
         const I18N = {
             ru: {
                 appTitle: 'Счётчики и расчёт',
+                modeSimple: 'Простой', modeAdvanced: 'Расширенный', hotMeterQuestion: 'У тебя есть счётчик горячей воды?', hotMeterYes: 'Да', hotMeterNo: 'Нет', hiddenIncluded: 'включая отопление и прочее: {value} €', themeToSignature: 'Фирменная тема', 
                 waterTariffLabel: 'Хол. вода (€/м³)',
                 hotTariffLabel: 'Гор. вода (€/м³)',
                 elecTariffLabel: 'Свет (€/кВт·ч)',
@@ -779,6 +799,7 @@
             },
             et: {
                 appTitle: 'Näidud ja arvestus',
+                modeSimple: 'Lihtne', modeAdvanced: 'Laiendatud', hotMeterQuestion: 'Kas sul on sooja vee mõõtur?', hotMeterYes: 'Jah', hotMeterNo: 'Ei', hiddenIncluded: 'sh küte ja muu: {value} €', themeToSignature: 'Signatuurteema', 
                 waterTariffLabel: 'Külm vesi (€/m³)',
                 hotTariffLabel: 'Soe vesi (€/m³)',
                 elecTariffLabel: 'Elekter (€/kWh)',
@@ -910,6 +931,7 @@
             },
             en: {
                 appTitle: 'Meters and calculation',
+                modeSimple: 'Simple', modeAdvanced: 'Advanced', hotMeterQuestion: 'Do you have a hot water meter?', hotMeterYes: 'Yes', hotMeterNo: 'No', hiddenIncluded: 'including heating and other: {value} €', themeToSignature: 'Signature theme', 
                 waterTariffLabel: 'Cold water (€/m³)',
                 hotTariffLabel: 'Hot water (€/m³)',
                 elecTariffLabel: 'Electricity (€/kWh)',
@@ -1155,7 +1177,20 @@
             reminderDay: document.getElementById('reminderDay'),
             reminderIcsBtn: document.getElementById('reminderIcsBtn'),
             reminderNotifyBtn: document.getElementById('reminderNotifyBtn'),
-            installBtn: document.getElementById('installBtn')
+            installBtn: document.getElementById('installBtn'),
+            modeSimpleBtn: document.getElementById('modeSimpleBtn'),
+            modeAdvancedBtn: document.getElementById('modeAdvancedBtn'),
+            hotMeterQuestion: document.getElementById('hotMeterQuestion'),
+            hotMeterYesBtn: document.getElementById('hotMeterYesBtn'),
+            hotMeterNoBtn: document.getElementById('hotMeterNoBtn'),
+            hotTariffWrap: document.getElementById('hotTariffWrap'),
+            elecModeGroup: document.getElementById('elecModeGroup'),
+            hotSection: document.getElementById('hotSection'),
+            heatingSection: document.getElementById('heatingSection'),
+            otherSection: document.getElementById('otherSection'),
+            splitSection: document.getElementById('splitSection'),
+            baseSection: document.getElementById('baseSection'),
+            hiddenIncludedLine: document.getElementById('hiddenIncludedLine')
         };
 
         let historyData = [];
@@ -1167,23 +1202,35 @@
             return document.documentElement.classList.contains('dark');
         }
 
+        // Три темы: светлая, тёмная и фирменная (глубокий тёмно-зелёный).
+        // Фирменная — надстройка над тёмной (классы dark + signature),
+        // поэтому вся тёмная разметка работает, а палитру перекрашивает CSS.
+        let currentTheme = document.documentElement.classList.contains('signature')
+            ? 'signature' : (isDarkTheme() ? 'dark' : 'light');
+
         function applyTheme(theme, persist) {
-            const dark = theme === 'dark';
+            currentTheme = theme === 'signature' || theme === 'light' ? theme : 'dark';
+            const dark = currentTheme !== 'light';
             document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.classList.toggle('signature', currentTheme === 'signature');
 
             els.themeIconMoon.classList.toggle('hidden', !dark);
             els.themeIconSun.classList.toggle('hidden', dark);
 
-            const label = t(dark ? 'themeToLight' : 'themeToDark');
+            const next = currentTheme === 'light' ? 'dark'
+                : currentTheme === 'dark' ? 'signature' : 'light';
+            const label = t(next === 'light' ? 'themeToLight'
+                : next === 'dark' ? 'themeToDark' : 'themeToSignature');
             els.themeBtn.setAttribute('aria-label', label);
             els.themeBtn.title = label;
 
             const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', dark ? '#0b0e13' : '#e9ebee');
+            if (meta) meta.setAttribute('content',
+                currentTheme === 'signature' ? '#04150e' : dark ? '#0b0e13' : '#e9ebee');
 
             if (persist) {
                 try {
-                    localStorage.setItem(THEME_KEY, theme);
+                    localStorage.setItem(THEME_KEY, currentTheme);
                 } catch (e) {}
             }
         }
@@ -1215,6 +1262,48 @@
         function refreshSectionLabels() {
             setSectionOpen('split', splitOpen);
             setSectionOpen('base', baseOpen);
+        }
+
+        // Простой режим для новичков: видны тарифы (хол. вода + свет),
+        // холодная вода, электричество, итог, прогноз и история.
+        // Горячая вода, отопление, прочие расходы, биржевые поля,
+        // деление счёта и база при заселении спрятаны, но заполненные
+        // значения продолжают считаться в итог (строка под итогом).
+        // Новые пользователи начинают в простом режиме, существующие
+        // с данными — в расширенном, как раньше.
+        let simpleMode = false;
+        let hasHotMeter = null; // null = ещё не спрашивали
+        let baseFilledState = false;
+
+        function applySimpleMode() {
+            const simple = simpleMode;
+            const active = 'px-3.5 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const idle = 'px-3.5 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            els.modeSimpleBtn.className = simple ? active : idle;
+            els.modeAdvancedBtn.className = simple ? idle : active;
+            els.modeSimpleBtn.setAttribute('aria-pressed', String(simple));
+            els.modeAdvancedBtn.setAttribute('aria-pressed', String(!simple));
+            const showHot = !simple || hasHotMeter === true;
+            els.hotSection.classList.toggle('hidden', !showHot);
+            els.hotTariffWrap.classList.toggle('hidden', !showHot);
+            els.heatingSection.classList.toggle('hidden', simple);
+            els.otherSection.classList.toggle('hidden', simple);
+            els.splitSection.classList.toggle('hidden', simple);
+            els.baseSection.classList.toggle('hidden', simple && !baseFilledState);
+            els.elecModeGroup.classList.toggle('hidden', simple);
+            if (simple) {
+                els.exchangeFields.classList.add('hidden');
+                els.exchangeFields.classList.remove('flex');
+                els.exchangeHint.classList.add('hidden');
+                // Биржевой тариф в простом режиме не редактируется, но
+                // итоговый тариф показываем, чтобы цифра не была магией.
+                els.effectiveTariff.classList.toggle('hidden', elecTariffMode !== 'exchange');
+                els.elecTariff.classList.toggle('hidden', elecTariffMode === 'exchange');
+            } else {
+                applyElecMode(elecTariffMode);
+            }
+            els.hotMeterQuestion.classList.toggle('hidden',
+                !(simple && hasHotMeter === null && historyData.length === 0));
         }
 
         // Тип тарифа электричества: фиксированный пакет или биржевой
@@ -1275,13 +1364,14 @@
                 el.placeholder = t(key);
             });
 
+            applySimpleMode();
             els.importCsvBtn.setAttribute('aria-label', t('importCsvAria'));
             els.exportCsvBtn.setAttribute('aria-label', t('exportCsvAria'));
             refreshSectionLabels();
 
             renderHistory();
             calculate();
-            applyTheme(isDarkTheme() ? 'dark' : 'light', false);
+            applyTheme(currentTheme, false);
         }
 
         // Показ всплывающего уведомления
@@ -1626,6 +1716,14 @@
             els.heatingCost.textContent = `${fmtMoney(state.heatingCost)} €`;
             els.otherCost.textContent = `${fmtMoney(state.otherCost)} €`;
             els.totalCost.textContent = `${fmtMoney(total)} €`;
+            const hiddenExtra = simpleMode
+                ? +(((hasHotMeter === true) ? 0 : hotCost) + state.heatingCost + state.otherCost).toFixed(2)
+                : 0;
+            els.hiddenIncludedLine.classList.toggle('hidden', hiddenExtra <= 0);
+            if (hiddenExtra > 0) {
+                els.hiddenIncludedLine.textContent =
+                    t('hiddenIncluded').replace('{value}', fmtMoney(hiddenExtra));
+            }
 
             updateSinceMoveIn(pWater, cWater, pElec, cElec, pHot, cHot);
             checkSanity(waterDiff, elecDiff, hotDiff);
@@ -1947,7 +2045,7 @@
                 inputs,
                 base,
                 lang: currentLang,
-                theme: isDarkTheme() ? 'dark' : 'light',
+                theme: currentTheme,
                 reminder: reminderSettings
             };
         }
@@ -2031,7 +2129,7 @@
                 inputs: (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS)) || {}; } catch (e) { return {}; } })(),
                 base: (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_BASE)) || {}; } catch (e) { return {}; } })(),
                 lang: currentLang,
-                theme: isDarkTheme() ? 'dark' : 'light',
+                theme: currentTheme,
                 reminder: { ...reminderSettings }
             };
             closeBackupDialog();
@@ -2229,6 +2327,10 @@
             els.periodLabel.value = getDefaultPeriodName();
             splitOpenExplicit = false;
             baseOpenExplicit = false;
+            simpleMode = true;
+            hasHotMeter = null;
+            baseFilledState = false;
+            applySimpleMode();
             setSectionOpen('split', false);
             setSectionOpen('base', true);
             syncBaseMirror();
@@ -2264,7 +2366,9 @@
                     heatingRate: els.heatingRate.value,
                     apartmentArea: els.apartmentArea.value,
                     heatingFixed: els.heatingFixed.value,
-                    otherCosts: els.otherCosts.value
+                    otherCosts: els.otherCosts.value,
+                    simpleMode,
+                    hasHotMeter
                 }));
             } catch (e) {}
         }
@@ -2281,7 +2385,9 @@
         });
 
         els.themeBtn.addEventListener('click', () => {
-            applyTheme(isDarkTheme() ? 'light' : 'dark', true);
+            const next = currentTheme === 'light' ? 'dark'
+                : currentTheme === 'dark' ? 'signature' : 'light';
+            applyTheme(next, true);
         });
 
         els.baseWater.addEventListener('input', () => handleBaseInput('water'));
@@ -2303,6 +2409,10 @@
         els.heatingFixedBtn.addEventListener('click', () => { applyHeatingMode('fixed'); calculate(); saveLocalInputs(); });
         els.elecModeFixedBtn.addEventListener('click', () => { applyElecMode('fixed'); calculate(); saveLocalInputs(); });
         els.elecModeExchangeBtn.addEventListener('click', () => { applyElecMode('exchange'); calculate(); saveLocalInputs(); });
+        els.modeSimpleBtn.addEventListener('click', () => { simpleMode = true; applySimpleMode(); calculate(); saveLocalInputs(); });
+        els.modeAdvancedBtn.addEventListener('click', () => { simpleMode = false; applySimpleMode(); calculate(); saveLocalInputs(); });
+        els.hotMeterYesBtn.addEventListener('click', () => { hasHotMeter = true; applySimpleMode(); calculate(); saveLocalInputs(); });
+        els.hotMeterNoBtn.addEventListener('click', () => { hasHotMeter = false; applySimpleMode(); calculate(); saveLocalInputs(); });
         els.splitToggleBtn.addEventListener('click', () => { splitOpenExplicit = true; setSectionOpen('split', !splitOpen); saveLocalInputs(); });
         els.baseToggleBtn.addEventListener('click', () => { baseOpenExplicit = true; setSectionOpen('base', !baseOpen); saveLocalInputs(); });
         [els.splitPeople, els.splitShares].forEach(input => {
@@ -2493,6 +2603,18 @@
             setSectionOpen('split', splitOpenExplicit
                 ? savedBool(savedInputs.splitOpen) : Boolean(splitUsed));
             const baseFilled = base.water > 0 || base.hot > 0 || base.elec > 0;
+            baseFilledState = baseFilled;
+            // Простой режим: явный сохранённый выбор важнее; иначе новые
+            // пользователи (нет истории и нет сохранённых полей) начинают
+            // в простом, существующие с данными — в расширенном.
+            if (savedInputs && hasSavedBool(savedInputs.simpleMode)) {
+                simpleMode = savedBool(savedInputs.simpleMode);
+            } else {
+                simpleMode = historyData.length === 0 && !savedInputs;
+            }
+            hasHotMeter = savedInputs && hasSavedBool(savedInputs.hasHotMeter)
+                ? savedBool(savedInputs.hasHotMeter) : null;
+            applySimpleMode();
             baseOpenExplicit = Boolean(savedInputs && hasSavedBool(savedInputs.baseOpen));
             setSectionOpen('base', baseOpenExplicit
                 ? savedBool(savedInputs.baseOpen) : !baseFilled);

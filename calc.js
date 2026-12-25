@@ -878,7 +878,7 @@
         'heatingMode', 'heatingRate', 'apartmentArea', 'heatingFixed', 'otherCosts',
         'prevWater', 'currWater', 'prevHot', 'currHot',
         'prevElec', 'currElec', 'periodLabel', 'splitPeople', 'splitShares',
-        'splitOpen', 'baseOpen'
+        'splitOpen', 'baseOpen', 'simpleMode', 'hasHotMeter'
     ];
     const BACKUP_HISTORY_NUMBERS = [
         'prevWater', 'currWater', 'waterDiff', 'prevHot', 'currHot',
@@ -899,7 +899,7 @@
                 inputs: source.inputs || {},
                 base: source.base || {},
                 lang: source.lang === 'et' || source.lang === 'en' ? source.lang : 'ru',
-                theme: source.theme === 'light' ? 'light' : 'dark',
+                theme: source.theme === 'light' || source.theme === 'signature' ? source.theme : 'dark',
                 reminder: source.reminder || null
             }
         };
@@ -990,7 +990,7 @@
                 inputs,
                 base,
                 lang: raw.lang === 'et' || raw.lang === 'en' ? raw.lang : 'ru',
-                theme: raw.theme === 'light' ? 'light' : 'dark',
+                theme: raw.theme === 'light' || raw.theme === 'signature' ? raw.theme : 'dark',
                 reminder
             }
         };
