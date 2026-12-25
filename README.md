@@ -29,7 +29,8 @@ fully offline after the first load.
 - "Readings at move-in" card: the base values the meters showed when the flat was
   taken over. They ship empty — you type them once from your handover act — and
   while the previous reading still mirrors the base, editing the base updates it
-  too. The card also shows a running "since move-in" total.
+  too. The card also shows a running "since move-in" total. Once filled,
+  the section collapses (expandable; the choice is remembered).
 - No demo history is shipped: a fresh install starts with an empty history list.
 - Live totals, and a trend line showing the change against the last saved period.
 - Saving a reading moves the current value into the previous field and advances the
@@ -59,7 +60,11 @@ fully offline after the first load.
   hard threshold, shown in the totals panel without blocking the save.
 - Split the total between flatmates: equal shares by headcount or custom
   percentages, per-person amounts always sum exactly to the total, with a
-  copy/share text summary (RU/ET).
+  copy/share text summary (RU/ET/EN). The section is collapsed by default
+  unless it was used before; the open/closed choice is remembered.
+- Exchange-tariff fields stay collapsed while a fixed package is selected,
+  and Reset lives in a danger zone at the bottom, away from CSV
+  export/import.
 - "Meter photo" per meter, shown only where the browser supports the
   native TextDetector API (Chrome/Android): digits are recognised and
   prefilled into the current-reading field for you to verify — never

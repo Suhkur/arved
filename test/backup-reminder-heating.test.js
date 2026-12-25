@@ -93,7 +93,7 @@ describe('JSON backup serialize/parse', () => {
         }],
         inputs: {
             waterTariff: '2.31', elecTariffMode: 'exchange', heatingMode: 'area',
-            heatingRate: '1.20', apartmentArea: '54.5', budgetGoal: '80', evil: 'x'
+            heatingRate: '1.20', apartmentArea: '54.5', splitOpen: true, baseOpen: false, budgetGoal: '80', evil: 'x'
         },
         base: { water: '100', elec: '1000', hot: '' },
         lang: 'et', theme: 'light',
@@ -108,6 +108,8 @@ describe('JSON backup serialize/parse', () => {
         assert.equal(parsed.skipped, 0);
         assert.deepEqual(parsed.data.history, state.history);
         assert.equal(parsed.data.inputs.heatingMode, 'area');
+        assert.equal(parsed.data.inputs.splitOpen, 'true');
+        assert.equal(parsed.data.inputs.baseOpen, 'false');
         assert.equal(parsed.data.inputs.budgetGoal, undefined);
         assert.equal(parsed.data.inputs.evil, undefined);
         assert.deepEqual(parsed.data.base, state.base);

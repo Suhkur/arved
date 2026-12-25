@@ -110,8 +110,8 @@
                 <div class="flex flex-col">
                     <span class="text-xs font-semibold text-day-muted dark:text-night-muted" data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
                     <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full mt-1.5 w-fit" role="group" aria-label="Electricity tariff mode">
-                        <button type="button" id="elecModeFixedBtn" data-i18n="elecModeFixed" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Фиксированный</button>
-                        <button type="button" id="elecModeExchangeBtn" data-i18n="elecModeExchange" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Биржевой</button>
+                        <button type="button" id="elecModeFixedBtn" aria-pressed="true" aria-controls="exchangeFields" data-i18n="elecModeFixed" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Фиксированный</button>
+                        <button type="button" id="elecModeExchangeBtn" aria-pressed="false" aria-expanded="false" aria-controls="exchangeFields" data-i18n="elecModeExchange" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Биржевой</button>
                     </div>
                     <input type="number" inputmode="decimal" id="elecTariff" step="0.001" min="0" value="0.24" aria-label="Electricity tariff"
                         class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1.5 transition">
@@ -420,7 +420,15 @@
 
         <!-- Деление счёта между соседями -->
         <section class="border-t border-day-line dark:border-night-line py-6">
-            <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="splitTitle">Разделить счёт</h2>
+            <button type="button" id="splitToggleBtn" aria-expanded="false" aria-controls="splitBody"
+                class="w-full flex items-center justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-[14px]">
+                <span class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="splitTitle">Разделить счёт</span>
+                <span class="flex items-center gap-1.5 text-xs font-semibold text-day-muted dark:text-night-muted shrink-0">
+                    <span id="splitToggleLabel" data-i18n="showSection">Показать</span>
+                    <svg id="splitToggleChevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </button>
+            <div id="splitBody" class="hidden">
             <div class="grid grid-cols-2 gap-3 mt-4">
                 <div>
                     <label for="splitPeople" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitPeople">Человек</label>
@@ -436,6 +444,7 @@
             <div id="splitResult" class="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100"></div>
             <button id="splitCopyBtn" type="button" data-i18n="splitCopyBtn"
                 class="mt-3 text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Скопировать сводку</button>
+            </div>
         </section>
 
         <!-- История расчётов -->
@@ -452,9 +461,6 @@
                     <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" aria-hidden="true" tabindex="-1">
                     <button id="exportCsvBtn" type="button" data-i18n="exportCsvBtn" aria-label="Экспортировать историю в CSV-файл" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-day-line dark:disabled:hover:border-[#333c49] disabled:hover:text-slate-900 dark:disabled:hover:text-slate-100">
                         Экспорт CSV
-                    </button>
-                    <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-slate-900 dark:hover:text-white transition cursor-pointer px-2.5 py-2 rounded-full">
-                        Сбросить к начальным
                     </button>
                 </div>
             </div>
@@ -512,11 +518,19 @@
 
         <!-- Показания при заселении -->
         <section class="border-t border-day-line dark:border-night-line py-6">
-            <div class="mb-4">
-                <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="baseTitle">Показания при заселении</h2>
-                <p class="text-xs text-day-muted dark:text-night-muted mt-0.5" data-i18n="baseHint">Точка отсчёта для расхода с момента заселения</p>
-            </div>
+            <button type="button" id="baseToggleBtn" aria-expanded="true" aria-controls="baseBody"
+                class="w-full flex items-start justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-[14px]">
+                <span>
+                    <span class="block font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="baseTitle">Показания при заселении</span>
+                    <span class="block text-xs text-day-muted dark:text-night-muted mt-0.5" data-i18n="baseHint">Точка отсчёта для расхода с момента заселения</span>
+                </span>
+                <span class="flex items-center gap-1.5 text-xs font-semibold text-day-muted dark:text-night-muted shrink-0 pt-1">
+                    <span id="baseToggleLabel" data-i18n="hideSection">Скрыть</span>
+                    <svg id="baseToggleChevron" class="w-4 h-4 transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </span>
+            </button>
 
+            <div id="baseBody" class="mt-4">
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="baseWater" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseWater">Вода (м³)</label>
@@ -541,6 +555,7 @@
                 <span id="sinceHot" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">—</span>
                 <span id="sinceElec" class="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">—</span>
             </div>
+            </div>
         </section>
 
         <!-- Подсказка как добавить на главный экран телефона -->
@@ -555,6 +570,16 @@
             </div>
             <button id="installBtn" type="button" data-i18n="installBtn"
                 class="hidden px-5 py-3 rounded-full bg-slate-900 hover:bg-slate-700 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-[#06281c] font-bold text-xs whitespace-nowrap cursor-pointer transition">Установить приложение</button>
+        </section>
+
+        <!-- Опасная зона: сброс подальше от экспорта/импорта -->
+        <section class="border-t border-rose-200 dark:border-rose-500/20 py-6 mt-2">
+            <h2 class="font-bold text-[17px] tracking-tight text-rose-600 dark:text-rose-400" data-i18n="dangerTitle">Опасная зона</h2>
+            <p class="text-xs text-day-muted dark:text-night-muted mt-0.5 max-w-md" data-i18n="dangerHint">Сброс удалит историю и вернёт показания к значениям при заселении.</p>
+            <button id="resetDemoBtn" type="button" data-i18n="resetBtn"
+                class="mt-4 text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 hover:border-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer px-3.5 py-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                Сбросить к начальным
+            </button>
         </section>
 
     </div>
@@ -630,6 +655,10 @@
                 photoRecognized: 'Распознано: {value}. Проверьте цифры перед сохранением!',
                 photoNotRecognized: 'Цифры автоматически не распознались. Сверьте с фото и введите вручную.',
                 splitTitle: 'Разделить счёт',
+                showSection: 'Показать',
+                hideSection: 'Скрыть',
+                dangerTitle: 'Опасная зона',
+                dangerHint: 'Сброс удалит историю и вернёт показания к значениям при заселении.',
                 splitPeople: 'Человек',
                 splitShares: 'Доли % (необязательно)',
                 splitSharesPlaceholder: 'напр. 60, 40',
@@ -752,6 +781,10 @@
                 photoRecognized: 'Tuvastatud: {value}. Kontrolli numbreid enne salvestamist!',
                 photoNotRecognized: 'Numbreid ei õnnestunud automaatselt tuvastada. Kontrolli foto järgi ja sisesta käsitsi.',
                 splitTitle: 'Jaga arve',
+                showSection: 'Näita',
+                hideSection: 'Peida',
+                dangerTitle: 'Ohtlik tsoon',
+                dangerHint: 'Lähtestamine kustutab ajaloo ja taastab näidud sissekolimise väärtustele.',
                 splitPeople: 'Inimesi',
                 splitShares: 'Osad % (valikuline)',
                 splitSharesPlaceholder: 'nt 60, 40',
@@ -874,6 +907,10 @@
                 photoRecognized: 'Recognised: {value}. Check the digits before saving!',
                 photoNotRecognized: 'Digits could not be recognised automatically. Check the photo and enter manually.',
                 splitTitle: 'Split the bill',
+                showSection: 'Show',
+                hideSection: 'Hide',
+                dangerTitle: 'Danger zone',
+                dangerHint: 'Reset deletes history and returns readings to the move-in values.',
                 splitPeople: 'People',
                 splitShares: 'Shares % (optional)',
                 splitSharesPlaceholder: 'e.g. 60, 40',
@@ -1017,6 +1054,10 @@
             hotDiff: document.getElementById('hotDiff'),
             hotCost: document.getElementById('hotCost'),
             forecastLine: document.getElementById('forecastLine'),
+            splitToggleBtn: document.getElementById('splitToggleBtn'),
+            splitBody: document.getElementById('splitBody'),
+            splitToggleLabel: document.getElementById('splitToggleLabel'),
+            splitToggleChevron: document.getElementById('splitToggleChevron'),
             splitPeople: document.getElementById('splitPeople'),
             splitShares: document.getElementById('splitShares'),
             splitResult: document.getElementById('splitResult'),
@@ -1029,6 +1070,10 @@
             chartBars: document.getElementById('chartBars'),
             chartAxis: document.getElementById('chartAxis'),
             chartTotal: document.getElementById('chartTotal'),
+            baseToggleBtn: document.getElementById('baseToggleBtn'),
+            baseBody: document.getElementById('baseBody'),
+            baseToggleLabel: document.getElementById('baseToggleLabel'),
+            baseToggleChevron: document.getElementById('baseToggleChevron'),
             baseWater: document.getElementById('baseWater'),
             baseHot: document.getElementById('baseHot'),
             baseElec: document.getElementById('baseElec'),
@@ -1116,6 +1161,35 @@
             }
         }
 
+        // Сворачиваемые секции: деление счёта и показания при заселении.
+        // Состояние запоминается; по умолчанию деление свёрнуто (если им
+        // не пользовались), а база сворачивается после первого заполнения.
+        let splitOpen = false;
+        let baseOpen = true;
+        // Явный выбор пользователя vs эвристика по умолчанию: сохраняем
+        // только явный, иначе эвристика «застынет» при первом же вводе.
+        let splitOpenExplicit = false;
+        let baseOpenExplicit = false;
+
+        function setSectionOpen(kind, open) {
+            const isSplit = kind === 'split';
+            if (isSplit) splitOpen = Boolean(open); else baseOpen = Boolean(open);
+            const btn = isSplit ? els.splitToggleBtn : els.baseToggleBtn;
+            const body = isSplit ? els.splitBody : els.baseBody;
+            const label = isSplit ? els.splitToggleLabel : els.baseToggleLabel;
+            const chevron = isSplit ? els.splitToggleChevron : els.baseToggleChevron;
+            const isOpen = isSplit ? splitOpen : baseOpen;
+            btn.setAttribute('aria-expanded', String(isOpen));
+            body.classList.toggle('hidden', !isOpen);
+            label.textContent = t(isOpen ? 'hideSection' : 'showSection');
+            chevron.classList.toggle('rotate-180', isOpen);
+        }
+
+        function refreshSectionLabels() {
+            setSectionOpen('split', splitOpen);
+            setSectionOpen('base', baseOpen);
+        }
+
         // Тип тарифа электричества: фиксированный пакет или биржевой
         // (средняя цена Nord Pool за период вводится вручную).
         let elecTariffMode = 'fixed';
@@ -1127,6 +1201,9 @@
             const idle = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
             els.elecModeFixedBtn.className = exchange ? idle : active;
             els.elecModeExchangeBtn.className = exchange ? active : idle;
+            els.elecModeFixedBtn.setAttribute('aria-pressed', String(!exchange));
+            els.elecModeExchangeBtn.setAttribute('aria-pressed', String(exchange));
+            els.elecModeExchangeBtn.setAttribute('aria-expanded', String(exchange));
             els.elecTariff.classList.toggle('hidden', exchange);
             els.exchangeFields.classList.toggle('hidden', !exchange);
             els.exchangeFields.classList.toggle('flex', exchange);
@@ -1173,6 +1250,7 @@
 
             els.importCsvBtn.setAttribute('aria-label', t('importCsvAria'));
             els.exportCsvBtn.setAttribute('aria-label', t('exportCsvAria'));
+            refreshSectionLabels();
 
             renderHistory();
             calculate();
@@ -2117,6 +2195,10 @@
             els.heatingFixed.value = '';
             els.otherCosts.value = '';
             els.periodLabel.value = getDefaultPeriodName();
+            splitOpenExplicit = false;
+            baseOpenExplicit = false;
+            setSectionOpen('split', false);
+            setSectionOpen('base', true);
             syncBaseMirror();
             saveLocalBase();
             saveLocalInputs();
@@ -2144,6 +2226,8 @@
                     periodLabel: els.periodLabel.value,
                     splitPeople: els.splitPeople.value,
                     splitShares: els.splitShares.value,
+                    splitOpen: splitOpenExplicit ? splitOpen : null,
+                    baseOpen: baseOpenExplicit ? baseOpen : null,
                     heatingMode,
                     heatingRate: els.heatingRate.value,
                     apartmentArea: els.apartmentArea.value,
@@ -2187,6 +2271,8 @@
         els.heatingFixedBtn.addEventListener('click', () => { applyHeatingMode('fixed'); calculate(); saveLocalInputs(); });
         els.elecModeFixedBtn.addEventListener('click', () => { applyElecMode('fixed'); calculate(); saveLocalInputs(); });
         els.elecModeExchangeBtn.addEventListener('click', () => { applyElecMode('exchange'); calculate(); saveLocalInputs(); });
+        els.splitToggleBtn.addEventListener('click', () => { splitOpenExplicit = true; setSectionOpen('split', !splitOpen); saveLocalInputs(); });
+        els.baseToggleBtn.addEventListener('click', () => { baseOpenExplicit = true; setSectionOpen('base', !baseOpen); saveLocalInputs(); });
         [els.splitPeople, els.splitShares].forEach(input => {
             input.addEventListener('input', () => { calculate(); saveLocalInputs(); });
         });
@@ -2325,8 +2411,9 @@
             els.baseElec.value = base.elec > 0 ? String(base.elec) : '';
             syncBaseMirror();
 
+            let savedInputs = null;
             try {
-                const savedInputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS));
+                savedInputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS));
                 if (savedInputs) {
                     els.waterTariff.value = savedInputs.waterTariff ?? '2.31';
                     els.hotTariff.value = savedInputs.hotTariff ?? '5.00';
@@ -2361,6 +2448,22 @@
                 els.prevElec.value = base.elec > 0 ? String(base.elec) : '';
                 els.periodLabel.value = getDefaultPeriodName();
             }
+
+            // Сворачивание: явный выбор пользователя важнее эвристики.
+            // Деление открыто, если им пользовались; база свёрнута,
+            // если показания при заселении уже заполнены.
+            const savedBool = value => value === true || value === 'true';
+            const hasSavedBool = value => value !== undefined && value !== null && value !== '';
+            const splitUsed = savedInputs && (
+                String(savedInputs.splitShares || '').trim() !== '' ||
+                (savedInputs.splitPeople !== undefined && String(savedInputs.splitPeople) !== '2'));
+            splitOpenExplicit = Boolean(savedInputs && hasSavedBool(savedInputs.splitOpen));
+            setSectionOpen('split', splitOpenExplicit
+                ? savedBool(savedInputs.splitOpen) : Boolean(splitUsed));
+            const baseFilled = base.water > 0 || base.hot > 0 || base.elec > 0;
+            baseOpenExplicit = Boolean(savedInputs && hasSavedBool(savedInputs.baseOpen));
+            setSectionOpen('base', baseOpenExplicit
+                ? savedBool(savedInputs.baseOpen) : !baseFilled);
 
             calculate();
             renderHistory();

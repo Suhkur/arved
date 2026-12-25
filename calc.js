@@ -877,7 +877,8 @@
         'spotPrice', 'sellerMargin', 'networkFee',
         'heatingMode', 'heatingRate', 'apartmentArea', 'heatingFixed', 'otherCosts',
         'prevWater', 'currWater', 'prevHot', 'currHot',
-        'prevElec', 'currElec', 'periodLabel', 'splitPeople', 'splitShares'
+        'prevElec', 'currElec', 'periodLabel', 'splitPeople', 'splitShares',
+        'splitOpen', 'baseOpen'
     ];
     const BACKUP_HISTORY_NUMBERS = [
         'prevWater', 'currWater', 'waterDiff', 'prevHot', 'currHot',
