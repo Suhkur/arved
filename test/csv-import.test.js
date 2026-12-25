@@ -6,14 +6,24 @@ const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 const Calc = require('../calc.js');
 
-const RU_HEADERS = ['Период', 'Вода, предыдущее (м³)', 'Вода, текущее (м³)', 'Вода, расход (м³)',
-    'Тариф воды (€/м³)', 'Сумма за воду (€)', 'Электричество, предыдущее (kWh)',
-    'Электричество, текущее (kWh)', 'Электричество, расход (kWh)',
-    'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Итого (€)'];
-const ET_HEADERS = ['Periood', 'Vesi, eelmine (m³)', 'Vesi, praegune (m³)', 'Vesi, tarbimine (m³)',
-    'Vee tariif (€/m³)', 'Vee summa (€)', 'Elekter, eelmine (kWh)',
-    'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)',
-    'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Kokku (€)'];
+const RU_HEADERS = ['Период', 'Холодная вода, предыдущее (м³)', 'Холодная вода, текущее (м³)',
+    'Холодная вода, расход (м³)', 'Тариф холодной воды (€/м³)', 'Сумма за холодную воду (€)',
+    'Горячая вода, предыдущее (м³)', 'Горячая вода, текущее (м³)',
+    'Горячая вода, расход (м³)', 'Тариф горячей воды (€/м³)', 'Сумма за горячую воду (€)',
+    'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)',
+    'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)',
+    'Сумма за электричество (€)', 'Тип тарифа электричества',
+    'Биржевая цена (€/kWh)', 'Маржа продавца (€/kWh)', 'Сетевая плата (€/kWh)',
+    'Итого (€)'];
+const ET_HEADERS = ['Periood', 'Külm vesi, eelmine (m³)', 'Külm vesi, praegune (m³)',
+    'Külm vesi, tarbimine (m³)', 'Külma vee tariif (€/m³)', 'Külma vee summa (€)',
+    'Soe vesi, eelmine (m³)', 'Soe vesi, praegune (m³)',
+    'Soe vesi, tarbimine (m³)', 'Sooja vee tariif (€/m³)', 'Sooja vee summa (€)',
+    'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)',
+    'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)',
+    'Elektri summa (€)', 'Elektri tariifi tüüp',
+    'Börsihind (€/kWh)', 'Müüja marginaal (€/kWh)', 'Võrgutasu (€/kWh)',
+    'Kokku (€)'];
 
 // Newest first, exactly as stored.
 const HISTORY = [
@@ -79,7 +89,7 @@ describe('parseCsvHistory', () => {
     test('tolerates whitespace, empty lines, trailing delimiter, spaced numbers', () => {
         const csv = '\uFEFF' + RU_HEADERS.join(';') + ';\r\n' +
             '\r\n' +
-            '  Ноябрь 2026 ; 100,000 ;105,500;5,500;2,31;12,71;1 000;1 250;250;0,24;60,00;72,71;\r\n' +
+            '  Ноябрь 2026 ; 100,000 ;105,500;5,500;2,31;12,71;;;;;;1 000;1 250;250;0,24;60,00;fixed;;;;72,71;\r\n' +
             '\n';
         const parsed = Calc.parseCsvHistory(csv);
         assert.equal(parsed.error, null);
@@ -92,7 +102,7 @@ describe('parseCsvHistory', () => {
 
     test('mixed decimal separators in one file', () => {
         const csv = RU_HEADERS.join(';') + '\n' +
-            'Ноябрь 2026;100.000;105,500;5.500;2,31;12.71;1000;1250;250;0.24;60,00;72.71\n';
+            'Ноябрь 2026;100.000;105,500;5.500;2,31;12.71;;;;;;1000;1250;250;0.24;60,00;fixed;;;;72.71\n';
         const parsed = Calc.parseCsvHistory(csv);
         assert.equal(parsed.error, null);
         assert.equal(parsed.entries[0].waterTariff, 2.31);
@@ -113,7 +123,7 @@ describe('parseCsvHistory', () => {
 
     test('formula-neutralised period label is restored', () => {
         const csv = RU_HEADERS.join(';') + '\n' +
-            "'=SUM(A1:A9);1,000;2,000;1,000;;;3;4;1;;;1,00\n";
+            "'=SUM(A1:A9);1,000;2,000;1,000;;;;;;;;3;4;1;;;;;;;1,00\n";
         const parsed = Calc.parseCsvHistory(csv);
         assert.equal(parsed.error, null);
         assert.equal(parsed.entries[0].date, '=SUM(A1:A9)');
@@ -121,11 +131,11 @@ describe('parseCsvHistory', () => {
 
     test('invalid rows are skipped and counted, valid rows kept', () => {
         const csv = RU_HEADERS.join(';') + '\n' +
-            'Ноябрь 2026;100,000;105,500;5,500;2,31;12,71;1000;1250;250;0,24;60,00;72,71\n' +
-            'Декабрь 2026;105,500;100,000;-5,500;2,31;;1250;1490;240;0,24;;68,57\n' + // curr < prev
-            'Январь 2027;abc;110,000;5,000;2,31;;1490;1700;210;0,24;;50,00\n' +        // garbage number
-            ';110,000;115,000;5,000;2,31;;1700;1900;200;0,24;;50,00\n' +              // no period
-            'Февраль 2027;115,000;120,000;5,000;2,31;;1900;2100;200;0,24;;50,00;extra\n'; // extra data
+            'Ноябрь 2026;100,000;105,500;5,500;2,31;12,71;;;;;;1000;1250;250;0,24;60,00;fixed;;;;72,71\n' +
+            'Декабрь 2026;105,500;100,000;-5,500;2,31;;;;;;;1250;1490;240;0,24;;fixed;;;;68,57\n' + // curr < prev
+            'Январь 2027;abc;110,000;5,000;2,31;;;;;;;1490;1700;210;0,24;;fixed;;;;50,00\n' +        // garbage number
+            ';110,000;115,000;5,000;2,31;;;;;;;1700;1900;200;0,24;;fixed;;;;50,00\n' +              // no period
+            'Февраль 2027;115,000;120,000;5,000;2,31;;;;;;;1900;2100;200;0,24;;fixed;;;;50,00;extra\n'; // extra data
         const parsed = Calc.parseCsvHistory(csv);
         assert.equal(parsed.error, null);
         assert.equal(parsed.entries.length, 1);
@@ -142,7 +152,7 @@ describe('parseCsvHistory', () => {
     });
 
     test('missing or foreign headers reject the whole file', () => {
-        const noHeader = 'Ноябрь 2026;100,000;105,500;5,500;2,31;12,71;1000;1250;250;0,24;60,00;72,71\n';
+        const noHeader = 'Ноябрь 2026;100,000;105,500;5,500;2,31;12,71;;;;;;1000;1250;250;0,24;60,00;fixed;;;;72,71\n';
         assert.equal(Calc.parseCsvHistory(noHeader).error, 'missing-header');
         assert.equal(Calc.parseCsvHistory('a;b;c\n1;2;3\n').error, 'missing-header');
         assert.equal(Calc.parseCsvHistory('hello world').error, 'missing-header');
@@ -150,7 +160,7 @@ describe('parseCsvHistory', () => {
 
     test('all rows invalid -> no-valid-rows with skipped count', () => {
         const csv = ET_HEADERS.join(';') + '\n' +
-            'November 2026;x;y;z;;;;;;;\n';
+            'November 2026;x;y;z;;;;;;;;;;;;;;;;\n';
         const parsed = Calc.parseCsvHistory(csv);
         assert.equal(parsed.error, 'no-valid-rows');
         assert.equal(parsed.skipped, 1);

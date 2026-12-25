@@ -220,12 +220,12 @@ describe('sanityIssues', () => {
 describe('parseBase', () => {
     test('parses typed values', () => {
         assert.deepEqual(Calc.parseBase('123.456', '7890', { water: 0, elec: 0 }),
-            { water: 123.456, elec: 7890 });
+            { water: 123.456, elec: 7890, hot: 0 });
     });
 
     test('empty/garbage fields fall back to defaults', () => {
         assert.deepEqual(Calc.parseBase('', 'abc', { water: 0, elec: 0 }),
-            { water: 0, elec: 0 });
+            { water: 0, elec: 0, hot: 0 });
     });
 });
 
@@ -234,27 +234,27 @@ describe('sinceMoveIn', () => {
 
     test('consumption since move-in from current readings', () => {
         assert.deepEqual(Calc.sinceMoveIn(base, 110, 115.5, 1200, 1500),
-            { water: 15.5, elec: 500 });
+            { water: 15.5, elec: 500, hot: null });
     });
 
     test('falls back to previous reading when current is missing', () => {
         assert.deepEqual(Calc.sinceMoveIn(base, 110, NaN, 1200, NaN),
-            { water: 10, elec: 200 });
+            { water: 10, elec: 200, hot: null });
     });
 
     test('no base entered yet -> null (shown as —)', () => {
-        assert.deepEqual(Calc.sinceMoveIn({ water: 0, elec: 0 }, 110, 115, 1200, 1500),
-            { water: null, elec: null });
+        assert.deepEqual(Calc.sinceMoveIn({ water: 0, elec: 0, hot: null }, 110, 115, 1200, 1500),
+            { water: null, elec: null, hot: null });
     });
 
     test('reading below base -> null, not negative', () => {
         assert.deepEqual(Calc.sinceMoveIn(base, 90, 95, 900, 950),
-            { water: null, elec: null });
+            { water: null, elec: null, hot: null });
     });
 
     test('exactly at base is 0, still shown', () => {
         assert.deepEqual(Calc.sinceMoveIn(base, 100, 100, 1000, 1000),
-            { water: 0, elec: 0 });
+            { water: 0, elec: 0, hot: null });
     });
 });
 
