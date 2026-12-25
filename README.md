@@ -17,6 +17,11 @@ fully offline after the first load.
   period label to the next month.
 - History is a card list that fits a phone screen, with load and delete per entry.
   Deleting shows an undo action in the toast for six seconds.
+- "Export CSV" in the history header downloads the whole history, oldest
+  period first: period, water/electricity previous/current/diff, tariffs,
+  per-meter costs and total. The file is UTF-8 with BOM, semicolon-delimited
+  with comma decimals, so it opens correctly in Excel/LibreOffice under
+  RU/ET locales; headers follow the current interface language.
 - RU / ET interface switch, both persisted.
 - Light and dark themes with a header toggle; the choice is remembered and applied
   before the first paint so the app never flashes.
@@ -32,7 +37,7 @@ fully offline after the first load.
 ```
 index.html            app markup + UI logic
 calc.js               pure calculation logic (shared with tests)
-test/calc.test.js     calculation tests, run with `npm test`
+test/*.test.js        calculation + CSV export tests, run with `npm test`
 manifest.json         install metadata, icons, colors
 sw.js                 service worker: precache + offline navigation
 css/app.css           compiled Tailwind output (committed, do not edit by hand)

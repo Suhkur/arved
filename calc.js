@@ -217,6 +217,85 @@
         return full.slice(0, 6);
     }
 
+    /* Экспорт истории в CSV.
+       Format choices, for Excel/LibreOffice in RU/ET locales:
+       - UTF-8 BOM up front, so Cyrillic and ä/ö/ü survive opening the
+         file by double-click (Excel otherwise guesses a legacy codepage).
+       - Semicolon delimiter with comma as the decimal separator, the
+         combination those locales expect; a comma delimiter would make
+         every decimal number split into two columns.
+       - CRLF line endings, fields quoted when they contain the
+         delimiter, a quote or a line break (quotes doubled, RFC 4180).
+       - Text starting with = + - @ is prefixed with an apostrophe so a
+         period label can never be interpreted as a spreadsheet formula.
+       History is stored newest-first; the export is oldest-first so it
+       reads chronologically. Per-meter costs are not stored in history
+       entries, so they are recomputed exactly as computeReadings does
+       (diff x tariff, rounded to cents); an entry without a tariff
+       (older saves) gets empty tariff/cost cells rather than invented
+       numbers. `labels` supplies the localized column headers. */
+    const CSV_HEADERS_FALLBACK = [
+        'Period',
+        'Water prev (m³)', 'Water curr (m³)', 'Water diff (m³)',
+        'Water tariff (€/m³)', 'Water cost (€)',
+        'Electricity prev (kWh)', 'Electricity curr (kWh)',
+        'Electricity diff (kWh)', 'Electricity tariff (€/kWh)',
+        'Electricity cost (€)', 'Total (€)'
+    ];
+
+    function csvCell(value) {
+        let text = value === null || value === undefined ? '' : String(value);
+        if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+        if (/[";\r\n]/.test(text)) text = `"${text.replace(/"/g, '""')}"`;
+        return text;
+    }
+
+    // Число с запятой как десятичным разделителем; пустая ячейка, если
+    // значения нет. `decimals` фиксирует точность (вода 3, деньги 2);
+    // без него лишние нули в конце отбрасываются (тарифы).
+    function csvNum(value, decimals) {
+        const num = Number(value);
+        if (value === null || value === undefined || value === '' || !isFinite(num)) return '';
+        let text = decimals === undefined
+            ? String(Math.round(num * 10000) / 10000)
+            : num.toFixed(decimals);
+        return text.replace('.', ',');
+    }
+
+    function csvCost(diff, tariff) {
+        const d = Number(diff);
+        const t = Number(tariff);
+        if (!isFinite(d) || tariff === null || tariff === undefined || tariff === '' || !isFinite(t)) return '';
+        return csvNum(+(d * t).toFixed(2), 2);
+    }
+
+    function historyToCsv(historyData, labels) {
+        const headers = (Array.isArray(labels) && labels.length === CSV_HEADERS_FALLBACK.length)
+            ? labels
+            : CSV_HEADERS_FALLBACK;
+        const rows = [headers.map(csvCell).join(';')];
+
+        (historyData || []).slice().reverse().forEach(item => {
+            const entry = item || {};
+            rows.push([
+                csvCell(entry.date),
+                csvNum(entry.prevWater, 3),
+                csvNum(entry.currWater, 3),
+                csvNum(entry.waterDiff, 3),
+                csvNum(entry.waterTariff),
+                csvCost(entry.waterDiff, entry.waterTariff),
+                csvNum(entry.prevElec, 0),
+                csvNum(entry.currElec, 0),
+                csvNum(entry.elecDiff, 0),
+                csvNum(entry.elecTariff),
+                csvCost(entry.elecDiff, entry.elecTariff),
+                csvNum(entry.total, 2)
+            ].join(';'));
+        });
+
+        return '\uFEFF' + rows.join('\r\n') + '\r\n';
+    }
+
     return {
         fmtWater,
         fmtMoney,
@@ -227,6 +306,7 @@
         sinceMoveIn,
         defaultPeriodName,
         nextPeriodName,
-        chartLabel
+        chartLabel,
+        historyToCsv
     };
 });

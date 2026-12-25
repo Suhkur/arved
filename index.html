@@ -251,9 +251,14 @@
                     <h2 class="font-semibold text-base sm:text-lg text-slate-900 dark:text-white" data-i18n="historyTitle">История показаний</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="historyHint">Нажмите ↻ чтобы загрузить запись в калькулятор</p>
                 </div>
-                <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60">
-                    Сбросить к начальным
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="exportCsvBtn" type="button" data-i18n="exportCsvBtn" class="text-xs text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-slate-500 dark:disabled:hover:text-slate-400 disabled:hover:bg-transparent">
+                        Экспорт CSV
+                    </button>
+                    <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                        Сбросить к начальным
+                    </button>
+                </div>
             </div>
 
             <div id="historyList" class="space-y-2.5">
@@ -377,6 +382,9 @@
                 saveBtn: 'Сохранить и перенести',
                 historyTitle: 'История показаний',
                 historyHint: 'Нажмите ↻ чтобы загрузить запись в калькулятор',
+                exportCsvBtn: 'Экспорт CSV',
+                toastCsvExported: 'CSV с историей сохранён',
+                csvHeaders: ['Период', 'Вода, предыдущее (м³)', 'Вода, текущее (м³)', 'Вода, расход (м³)', 'Тариф воды (€/м³)', 'Сумма за воду (€)', 'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)', 'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Итого (€)'],
                 resetBtn: 'Сбросить к начальным',
                 resetConfirmTitle: 'Сбросить данные?',
                 resetConfirmBody: 'История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.',
@@ -429,6 +437,9 @@
                 saveBtn: 'Salvesta ja kanna üle',
                 historyTitle: 'Näitude ajalugu',
                 historyHint: 'Vajuta ↻ et laadida kirje kalkulaatorisse',
+                exportCsvBtn: 'Ekspordi CSV',
+                toastCsvExported: 'Ajaloo CSV salvestatud',
+                csvHeaders: ['Periood', 'Vesi, eelmine (m³)', 'Vesi, praegune (m³)', 'Vesi, tarbimine (m³)', 'Vee tariif (€/m³)', 'Vee summa (€)', 'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Kokku (€)'],
                 resetBtn: 'Taasta algandmed',
                 resetConfirmTitle: 'Kas taastada algandmed?',
                 resetConfirmBody: 'Näitude ajalugu kustutatakse ja näidud taastatakse sissekolimise väärtustele. Seda ei saa tagasi võtta.',
@@ -511,6 +522,7 @@
             periodLabel: document.getElementById('periodLabel'),
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
+            exportCsvBtn: document.getElementById('exportCsvBtn'),
             themeBtn: document.getElementById('themeBtn'),
             themeIconMoon: document.getElementById('themeIconMoon'),
             themeIconSun: document.getElementById('themeIconSun'),
@@ -898,8 +910,34 @@
             ).join('');
         }
 
+        // Экспорт истории в CSV (формат — см. historyToCsv в calc.js)
+        function handleExportCsv() {
+            if (historyData.length === 0) {
+                showToast(t('emptyHistory'), true);
+                return;
+            }
+
+            const csv = Calc.historyToCsv(historyData, t('csvHeaders'));
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const now = new Date();
+            const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `arved-history-${stamp}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast(t('toastCsvExported'));
+        }
+
         // Отрисовка истории карточками
         function renderHistory() {
+            els.exportCsvBtn.disabled = historyData.length === 0;
+
             if (historyData.length === 0) {
                 els.historyList.innerHTML = `
                     <div class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-8 text-center text-slate-500 dark:text-slate-400 text-sm">
@@ -1085,6 +1123,7 @@
         });
 
         els.saveBtn.addEventListener('click', handleSaveRecord);
+        els.exportCsvBtn.addEventListener('click', handleExportCsv);
         els.resetDemoBtn.addEventListener('click', openResetDialog);
         els.resetCancelBtn.addEventListener('click', closeResetDialog);
         els.resetConfirmBtn.addEventListener('click', () => {
