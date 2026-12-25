@@ -17,7 +17,15 @@ fully offline after the first load.
   check the monthly average at Elering / Nord Pool and type it in.
 - A forecast for the next period under the total: the same month last year
   when that is in history, otherwise the average of the last up-to-3
-  period totals. Hidden until at least two periods are saved.
+  period totals. Hidden until at least two periods are saved. Next to it,
+  the total of the last 12 saved periods as one number.
+- Optional heating line (RU «Отопление» / ET «Küte»): by area
+  (€/m² × apartment m², the usual housing-association way) or a fixed
+  monthly sum, plus an optional "other costs" fixed line (waste,
+  maintenance, …). Both are included in the total, history, CSV,
+  forecast and split; old data and old CSV files without them keep
+  working. CSV import accepts the current 26-column export and the
+  older 25-, 21- and 12-column formats.
 - "Readings at move-in" card: the base values the meters showed when the flat was
   taken over. They ship empty — you type them once from your handover act — and
   while the previous reading still mirrors the base, editing the base updates it
@@ -38,32 +46,36 @@ fully offline after the first load.
   onto the history section) to move history between devices or restore it.
   Existing history is never wiped: a period already present is updated, new
   periods are added, the rest stays; the toast reports added/updated/skipped
-  counts and offers undo. Headers in either RU or ET are accepted regardless
+  counts and offers undo. Headers in RU, ET or EN are accepted regardless
   of interface language, as are comma-delimited files with dot decimals and
   old 12-column exports from before hot water existed.
-- RU / ET interface switch, both persisted.
+- RU / ET / EN interface switch, all persisted.
 - Light and dark themes with a header toggle; the choice is remembered and applied
   before the first paint so the app never flashes. Both share one minimal design:
   an airy sheet with hairline dividers, a single green accent and a huge total —
   near-white in light theme, deep neutral (`#14181f`) in dark.
-- A bar chart of the last twelve periods, switchable between €, m³
-  (cold + hot water combined) and kWh.
-- A compact euro trend of the last six periods inside the total-to-pay panel,
-  with a link that jumps to the full chart in the € view.
+- A bar chart of the last twelve periods, switchable between € and kWh.
 - A sanity warning when a reading is several times the previous period or above a
   hard threshold, shown in the totals panel without blocking the save.
-- Monthly budget goal (€): progress bar against the current period total
-  and the forecast, remaining/over amount, green/amber/red status.
 - Split the total between flatmates: equal shares by headcount or custom
   percentages, per-person amounts always sum exactly to the total, with a
   copy/share text summary (RU/ET).
-- "Meter photo" per meter: take/attach a photo and type the digits while
-  looking at it (tap the photo to zoom). Where the browser supports the
-  native TextDetector API (Chrome/Android), digits are recognised and
+- "Meter photo" per meter, shown only where the browser supports the
+  native TextDetector API (Chrome/Android): digits are recognised and
   prefilled into the current-reading field for you to verify — never
-  auto-saved. Tesseract.js is deliberately not bundled: its wasm + language
+  auto-saved. On iOS/Safari, where there is no OCR, the photo buttons are
+  hidden. Tesseract.js is deliberately not bundled: its wasm + language
   data would add megabytes to the offline precache for unreliable accuracy
   on meter displays.
+- One-button JSON backup/restore of ALL data (history, tariffs, current
+  fields, move-in base readings, language, theme, reminder) for moving
+  to a new phone; restore asks for confirmation and can be undone from
+  the toast. The backup file carries a format version.
+- Monthly reading reminder: pick a day (1–28); the app shows a banner
+  when you open it on/after that day and a Notification if you granted
+  permission. An offline PWA cannot send real background push without a
+  server, so there is also an .ics download — a recurring calendar event
+  on the phone is the reliable reminder.
 - "Install app" button appears when the browser fires the install prompt.
 
 ## Project layout
@@ -145,7 +157,7 @@ npm test              # calculation tests (plain Node, no dependencies)
 
 Readings, tariffs and history live in `localStorage` under
 `tallinn_local_inputs_v2`, `tallinn_local_history_v2`, `tallinn_local_base_v3`,
-`tallinn_local_theme_v3` and `tallinn_calc_lang_v2`.
+`tallinn_local_theme_v3`, `tallinn_calc_lang_v2` and `tallinn_local_reminder_v1`.
 They stay on the device and survive app updates. Clearing site data erases them.
 
 ## Wrapping it as an Android APK

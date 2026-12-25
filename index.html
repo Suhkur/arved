@@ -42,6 +42,12 @@
 
     <div class="max-w-2xl mx-auto bg-day-sheet dark:bg-night-sheet sm:my-8 sm:rounded-[36px] border border-transparent dark:border-night-line shadow-[0_24px_60px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)] px-6 pt-7 pb-8 sm:px-8">
         
+        <!-- Баннер напоминания снять показания -->
+        <div id="reminderBanner" class="hidden mb-5 flex items-start gap-3 rounded-[14px] bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">
+            <span class="flex-1 font-semibold" data-i18n="reminderDue">Пора снять показания счётчиков</span>
+            <button type="button" id="reminderDoneBtn" data-i18n="reminderDone" class="shrink-0 font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer">Готово</button>
+        </div>
+
         <!-- Шапка приложения и настройки тарифов -->
         <header class="pb-6">
             <div class="flex items-start justify-between gap-3 w-full">
@@ -63,6 +69,10 @@
                     <button type="button" id="langEtBtn"
                         class="px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white">
                         ET
+                    </button>
+                    <button type="button" id="langEnBtn"
+                        class="px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white">
+                        EN
                     </button>
                 </div>
 
@@ -325,6 +335,55 @@
             </section>
         </div>
 
+            <!-- Отопление: по площади или фиксированная сумма -->
+            <section class="border-t border-day-line dark:border-night-line py-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-[19px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="heating">Отопление</h2>
+                    <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">€</span>
+                </div>
+                <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full w-fit" role="group" aria-label="Heating mode">
+                    <button type="button" id="heatingOffBtn" data-i18n="heatingOff" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Выкл</button>
+                    <button type="button" id="heatingAreaBtn" data-i18n="heatingArea" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">По площади</button>
+                    <button type="button" id="heatingFixedBtn" data-i18n="heatingFixedMode" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Фикс. сумма</button>
+                </div>
+                <div id="heatingAreaFields" class="hidden flex-wrap gap-3 mt-4">
+                    <div>
+                        <label for="heatingRate" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="heatingRateLabel">Тариф (€/м²)</label>
+                        <input type="number" inputmode="decimal" id="heatingRate" step="0.01" min="0" placeholder="1.20"
+                            class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                    </div>
+                    <div>
+                        <label for="apartmentArea" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="apartmentAreaLabel">Площадь квартиры (м²)</label>
+                        <input type="number" inputmode="decimal" id="apartmentArea" step="0.1" min="0" placeholder="54.5"
+                            class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                    </div>
+                </div>
+                <div id="heatingFixedFields" class="hidden mt-4">
+                    <label for="heatingFixed" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="heatingFixedLabel">Сумма за месяц (€)</label>
+                    <input type="number" inputmode="decimal" id="heatingFixed" step="0.01" min="0" placeholder="85.00"
+                        class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <div class="mt-4 flex items-baseline justify-between text-[15px]">
+                    <span class="text-day-soft dark:text-night-soft" data-i18n="amount">Сумма</span>
+                    <span id="heatingCost" class="font-bold tabular-nums text-slate-900 dark:text-slate-100 text-lg">0.00 €</span>
+                </div>
+            </section>
+
+            <!-- Прочие фиксированные расходы -->
+            <section class="border-t border-day-line dark:border-night-line py-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-[19px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="otherCosts">Прочие расходы</h2>
+                    <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">€</span>
+                </div>
+                <label for="otherCosts" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="otherCostsLabel">Мусор, обслуживание и т.п. (€/мес)</label>
+                <input type="number" inputmode="decimal" id="otherCosts" step="0.01" min="0" placeholder="0.00"
+                    class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                <div class="mt-4 flex items-baseline justify-between text-[15px]">
+                    <span class="text-day-soft dark:text-night-soft" data-i18n="amount">Сумма</span>
+                    <span id="otherCost" class="font-bold tabular-nums text-slate-900 dark:text-slate-100 text-lg">0.00 €</span>
+                </div>
+            </section>
+
         <!-- Итоговая панель и действия -->
         <section class="border-t border-day-line dark:border-night-line py-7">
             <div>
@@ -332,18 +391,7 @@
                     <span class="text-[13px] font-semibold text-day-muted dark:text-night-muted" data-i18n="totalToPay">Итого к оплате</span>
                     <div id="totalCost" class="text-[56px] sm:text-[64px] font-bold leading-none tracking-[-0.05em] tabular-nums text-slate-900 dark:text-slate-100 mt-1">0.00 €</div>
                     <p id="forecastLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-2"></p>
-                    <div class="mt-5 max-w-md">
-                        <label for="budgetGoal" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="budgetGoalLabel">Цель-бюджет на месяц (€)</label>
-                        <input type="number" inputmode="decimal" id="budgetGoal" step="1" min="0" placeholder="80"
-                            class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3 py-2 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
-                        <div id="budgetBlock" class="hidden mt-3">
-                            <div class="h-2.5 rounded-full bg-day-pill dark:bg-night-pill overflow-hidden">
-                                <div id="budgetBar" class="h-full rounded-full bg-emerald-500 transition-all" style="width:0%"></div>
-                            </div>
-                            <p id="budgetText" class="text-xs font-semibold mt-2"></p>
-                            <p id="budgetForecastText" class="text-xs text-day-muted dark:text-night-muted mt-0.5"></p>
-                        </div>
-                    </div>
+                    <p id="yearlyLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-1"></p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mt-6">
@@ -358,16 +406,6 @@
                         <span data-i18n="saveBtn">Сохранить и перенести</span>
                     </button>
                 </div>
-            </div>
-
-            <div id="miniChart" class="hidden mt-6 pt-5 border-t border-day-line dark:border-night-line">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-day-muted dark:text-night-muted" data-i18n="miniChartTitle">По месяцам, €</span>
-                    <button type="button" id="miniChartMore" data-i18n="miniChartMore"
-                        class="text-xs font-semibold text-day-soft dark:text-night-soft hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer rounded-full px-2 py-1 -mr-2">Подробнее</button>
-                </div>
-                <div id="miniChartBars" class="flex items-end gap-1 h-11"></div>
-                <div id="miniChartAxis" class="flex gap-1 mt-1"></div>
             </div>
 
             <div id="sanityWarn" role="status"
@@ -432,7 +470,6 @@
                 <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="chartTitle">Расход по месяцам</h2>
                 <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full shrink-0">
                     <button type="button" data-metric="total" class="chart-tab px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">€</button>
-                    <button type="button" data-metric="water" class="chart-tab px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">m³</button>
                     <button type="button" data-metric="elec" class="chart-tab px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">kWh</button>
                 </div>
             </div>
@@ -443,6 +480,33 @@
             <div class="mt-4 pt-3.5 border-t border-day-line dark:border-night-line flex flex-wrap items-baseline gap-x-2 text-xs">
                 <span class="text-day-muted dark:text-night-muted" data-i18n="chartSum">Всего за периоды</span>
                 <span id="chartTotal" class="font-bold tabular-nums text-slate-900 dark:text-slate-100">—</span>
+            </div>
+        </section>
+
+        <!-- Резервная копия и напоминание -->
+        <section class="border-t border-day-line dark:border-night-line py-6">
+            <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="dataTitle">Данные и напоминание</h2>
+            <p class="text-xs text-day-muted dark:text-night-muted mt-0.5" data-i18n="backupHint">Бэкап одним файлом: история, тарифы, настройки и показания при заселении. Для переноса на другой телефон.</p>
+            <div class="flex flex-wrap gap-2 mt-4">
+                <button id="exportBackupBtn" type="button" data-i18n="exportBackupBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Скачать бэкап</button>
+                <button id="importBackupBtn" type="button" data-i18n="importBackupBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Восстановить из бэкапа</button>
+                <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" aria-hidden="true" tabindex="-1">
+            </div>
+            <div class="mt-6 pt-5 border-t border-day-line dark:border-night-line">
+                <label class="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" id="reminderEnabled" class="w-5 h-5 accent-emerald-500 cursor-pointer">
+                    <span class="text-sm font-semibold text-slate-900 dark:text-slate-100" data-i18n="reminderEnable">Напоминать снимать показания</span>
+                </label>
+                <div id="reminderFields" class="hidden mt-4">
+                    <label for="reminderDay" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="reminderDayLabel">День месяца (1–28)</label>
+                    <input type="number" inputmode="numeric" id="reminderDay" step="1" min="1" max="28" value="25"
+                        class="w-24 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                    <p class="text-xs text-day-muted dark:text-night-muted mt-3 max-w-md" data-i18n="reminderHint">Приложение офлайн и не может само прислать push: оно покажет напоминание при открытии и уведомление, если разрешите. Надёжнее всего — событие в календаре телефона.</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button id="reminderIcsBtn" type="button" data-i18n="reminderIcsBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Добавить в календарь (.ics)</button>
+                        <button id="reminderNotifyBtn" type="button" data-i18n="reminderNotifyBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Разрешить уведомления</button>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -510,6 +574,21 @@
         </div>
     </div>
 
+    <!-- Подтверждение восстановления бэкапа -->
+    <div id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle"
+        class="hidden fixed inset-0 z-50 bg-slate-900/30 dark:bg-black/70 backdrop-blur-sm items-center justify-center p-5">
+        <div class="w-full max-w-sm bg-day-sheet dark:bg-night-sheet border border-day-line dark:border-night-line rounded-[24px] p-6 shadow-2xl">
+            <h2 id="backupModalTitle" class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="backupConfirmTitle">Восстановить бэкап?</h2>
+            <p id="backupModalBody" class="text-sm text-day-soft dark:text-night-soft mt-2 leading-relaxed"></p>
+            <div class="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                <button id="backupCancelBtn" type="button" data-i18n="cancelBtn"
+                    class="px-5 py-3 rounded-full bg-day-field dark:bg-night-field hover:bg-day-pill dark:hover:bg-night-pill text-slate-900 dark:text-slate-100 text-sm font-bold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">Отмена</button>
+                <button id="backupConfirmBtn" type="button" data-i18n="backupConfirmBtn"
+                    class="px-5 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white dark:text-[#06281c] text-sm font-bold transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">Восстановить</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Уведомление (Toast) -->
     <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 inset-x-5 sm:inset-x-auto sm:right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-900 dark:bg-night-active border border-transparent dark:border-night-line text-white px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2.5 text-sm font-semibold">
@@ -550,10 +629,6 @@
                 photoHint: 'Сверьте цифры с фото и введите показание вручную.',
                 photoRecognized: 'Распознано: {value}. Проверьте цифры перед сохранением!',
                 photoNotRecognized: 'Цифры автоматически не распознались. Сверьте с фото и введите вручную.',
-                budgetGoalLabel: 'Цель-бюджет на месяц (€)',
-                budgetRemaining: 'Осталось {value} € из {goal} € ({percent}%)',
-                budgetOver: 'Превышение на {value} € из {goal} € ({percent}%)',
-                budgetForecast: 'Прогноз: {percent}% бюджета',
                 splitTitle: 'Разделить счёт',
                 splitPeople: 'Человек',
                 splitShares: 'Доли % (необязательно)',
@@ -562,6 +637,40 @@
                 splitPerson: 'Человек {n}',
                 splitSummaryTitle: 'Счётчики {period}: итого {total} €',
                 toastSplitCopied: 'Сводка скопирована',
+                heating: 'Отопление',
+                otherCosts: 'Прочие расходы',
+                otherCostsLabel: 'Мусор, обслуживание и т.п. (€/мес)',
+                yearlyTotal: 'Итого за последние {count} периодов: {value} €',
+                heatingOff: 'Выкл',
+                heatingArea: 'По площади',
+                heatingFixedMode: 'Фикс. сумма',
+                heatingRateLabel: 'Тариф (€/м²)',
+                apartmentAreaLabel: 'Площадь квартиры (м²)',
+                heatingFixedLabel: 'Сумма за месяц (€)',
+                dataTitle: 'Данные и напоминание',
+                backupHint: 'Бэкап одним файлом: история, тарифы, настройки и показания при заселении. Для переноса на другой телефон.',
+                exportBackupBtn: 'Скачать бэкап',
+                importBackupBtn: 'Восстановить из бэкапа',
+                backupConfirmTitle: 'Восстановить бэкап?',
+                backupConfirmBody: 'Текущие данные будут заменены данными из файла: записей истории — {count}. После восстановления можно будет отменить кнопкой в уведомлении.',
+                backupConfirmBtn: 'Восстановить',
+                toastBackupExported: 'Бэкап сохранён',
+                toastBackupRestored: 'Бэкап восстановлен',
+                toastBackupUndone: 'Восстановление отменено',
+                toastBackupError: 'Не удалось восстановить: файл не похож на бэкап Arved, данные не изменены',
+                toastBackupTooBig: 'Файл бэкапа слишком большой',
+                reminderDue: 'Пора снять показания счётчиков',
+                reminderDone: 'Готово',
+                reminderEnable: 'Напоминать снимать показания',
+                reminderDayLabel: 'День месяца (1–28)',
+                reminderHint: 'Приложение офлайн и не может само прислать push: оно покажет напоминание при открытии и уведомление, если разрешите. Надёжнее всего — событие в календаре телефона.',
+                reminderIcsBtn: 'Добавить в календарь (.ics)',
+                reminderNotifyBtn: 'Разрешить уведомления',
+                reminderTitle: 'Снять показания счётчиков',
+                reminderBody: 'Откройте Arved и введите текущие показания воды и электричества.',
+                toastReminderIcs: 'Файл календаря сохранён, откройте его чтобы добавить событие',
+                toastNotifyGranted: 'Уведомления разрешены',
+                toastNotifyDenied: 'Уведомления запрещены в браузере, используйте календарь',
                 electricity: 'Электричество',
                 prevReading: 'Предыдущее показание',
                 currReading: 'Текущее показание',
@@ -588,7 +697,7 @@
                 toastCsvImportEmpty: 'Файл пустой — импортировать нечего',
                 toastCsvImportNoValid: 'В файле нет корректных записей (пропущено строк: {skipped}), история не изменена',
                 toastCsvImportTooBig: 'Файл слишком большой для импорта истории',
-                csvHeaders: ['Период', 'Холодная вода, предыдущее (м³)', 'Холодная вода, текущее (м³)', 'Холодная вода, расход (м³)', 'Тариф холодной воды (€/м³)', 'Сумма за холодную воду (€)', 'Горячая вода, предыдущее (м³)', 'Горячая вода, текущее (м³)', 'Горячая вода, расход (м³)', 'Тариф горячей воды (€/м³)', 'Сумма за горячую воду (€)', 'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)', 'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Тип тарифа электричества', 'Биржевая цена (€/kWh)', 'Маржа продавца (€/kWh)', 'Сетевая плата (€/kWh)', 'Итого (€)'],
+                csvHeaders: ['Период', 'Холодная вода, предыдущее (м³)', 'Холодная вода, текущее (м³)', 'Холодная вода, расход (м³)', 'Тариф холодной воды (€/м³)', 'Сумма за холодную воду (€)', 'Горячая вода, предыдущее (м³)', 'Горячая вода, текущее (м³)', 'Горячая вода, расход (м³)', 'Тариф горячей воды (€/м³)', 'Сумма за горячую воду (€)', 'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)', 'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Тип тарифа электричества', 'Биржевая цена (€/kWh)', 'Маржа продавца (€/kWh)', 'Сетевая плата (€/kWh)', 'Тип отопления', 'Тариф отопления (€/м²)', 'Площадь квартиры (м²)', 'Сумма за отопление (€)', 'Прочие расходы (€)', 'Итого (€)'],
                 resetBtn: 'Сбросить к начальным',
                 resetConfirmTitle: 'Сбросить данные?',
                 resetConfirmBody: 'История расчётов будет удалена, а показания вернутся к значениям при заселении. Отменить это не получится.',
@@ -607,8 +716,6 @@
                 sinceMoveIn: 'С заселения',
                 chartTitle: 'Расход по месяцам',
                 chartSum: 'Всего за периоды',
-                miniChartTitle: 'По месяцам, €',
-                miniChartMore: 'Подробнее',
                 sanityPrefix: 'Проверьте показание:',
                 sanityTimes: 'к прошлому периоду',
                 noData: '—',
@@ -644,10 +751,6 @@
                 photoHint: 'Kontrolli numbreid foto järgi ja sisesta näit käsitsi.',
                 photoRecognized: 'Tuvastatud: {value}. Kontrolli numbreid enne salvestamist!',
                 photoNotRecognized: 'Numbreid ei õnnestunud automaatselt tuvastada. Kontrolli foto järgi ja sisesta käsitsi.',
-                budgetGoalLabel: 'Kuu eelarve eesmärk (€)',
-                budgetRemaining: 'Jäänud {value} € / {goal} € ({percent}%)',
-                budgetOver: 'Üle eelarve {value} € / {goal} € ({percent}%)',
-                budgetForecast: 'Prognoos: {percent}% eelarvest',
                 splitTitle: 'Jaga arve',
                 splitPeople: 'Inimesi',
                 splitShares: 'Osad % (valikuline)',
@@ -656,6 +759,40 @@
                 splitPerson: 'Inimene {n}',
                 splitSummaryTitle: 'Näidud {period}: kokku {total} €',
                 toastSplitCopied: 'Kokkuvõte kopeeritud',
+                heating: 'Küte',
+                otherCosts: 'Muud kulud',
+                otherCostsLabel: 'Prügi, hooldus jms (€/kuu)',
+                yearlyTotal: 'Kokku viimase {count} perioodi eest: {value} €',
+                heatingOff: 'Väljas',
+                heatingArea: 'Pinna järgi',
+                heatingFixedMode: 'Fikseeritud summa',
+                heatingRateLabel: 'Tariif (€/m²)',
+                apartmentAreaLabel: 'Korteri pind (m²)',
+                heatingFixedLabel: 'Kuu summa (€)',
+                dataTitle: 'Andmed ja meeldetuletus',
+                backupHint: 'Varukoopia ühe failina: ajalugu, tariifid, seaded ja algnäidud. Teise telefoni üleviimiseks.',
+                exportBackupBtn: 'Laadi varukoopia alla',
+                importBackupBtn: 'Taasta varukoopiast',
+                backupConfirmTitle: 'Kas taastada varukoopia?',
+                backupConfirmBody: 'Praegused andmed asendatakse faili andmetega: ajaloo kirjeid — {count}. Pärast taastamist saab selle teavituse nupuga tühistada.',
+                backupConfirmBtn: 'Taasta',
+                toastBackupExported: 'Varukoopia salvestatud',
+                toastBackupRestored: 'Varukoopia taastatud',
+                toastBackupUndone: 'Taastamine tühistatud',
+                toastBackupError: 'Taastamine ebaõnnestus: fail ei näe välja nagu Arvedi varukoopia, andmeid ei muudetud',
+                toastBackupTooBig: 'Varukoopia fail on liiga suur',
+                reminderDue: 'Aeg on mõõturite näidud võtta',
+                reminderDone: 'Valmis',
+                reminderEnable: 'Tuletada meelde näitude võtmist',
+                reminderDayLabel: 'Kuu päev (1–28)',
+                reminderHint: 'Rakendus töötab võrguühenduseta ega saa ise push-teavitust saata: see näitab meeldetuletust avamisel ja teavitust, kui lubad. Kõige kindlam on telefoni kalendrisündmus.',
+                reminderIcsBtn: 'Lisa kalendrisse (.ics)',
+                reminderNotifyBtn: 'Luba teavitused',
+                reminderTitle: 'Võta mõõturite näidud',
+                reminderBody: 'Ava Arved ja sisesta vee ja elektri praegused näidud.',
+                toastReminderIcs: 'Kalendrifail salvestatud, ava see sündmuse lisamiseks',
+                toastNotifyGranted: 'Teavitused lubatud',
+                toastNotifyDenied: 'Teavitused on brauseris keelatud, kasuta kalendrit',
                 electricity: 'Elekter',
                 prevReading: 'Eelmine näit',
                 currReading: 'Praegune näit',
@@ -682,7 +819,7 @@
                 toastCsvImportEmpty: 'Fail on tühi — pole midagi importida',
                 toastCsvImportNoValid: 'Failis pole korrektseid kirjeid (vahele jäetud ridu: {skipped}), ajalugu ei muudetud',
                 toastCsvImportTooBig: 'Fail on ajaloo importimiseks liiga suur',
-                csvHeaders: ['Periood', 'Külm vesi, eelmine (m³)', 'Külm vesi, praegune (m³)', 'Külm vesi, tarbimine (m³)', 'Külma vee tariif (€/m³)', 'Külma vee summa (€)', 'Soe vesi, eelmine (m³)', 'Soe vesi, praegune (m³)', 'Soe vesi, tarbimine (m³)', 'Sooja vee tariif (€/m³)', 'Sooja vee summa (€)', 'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Elektri tariifi tüüp', 'Börsihind (€/kWh)', 'Müüja marginaal (€/kWh)', 'Võrgutasu (€/kWh)', 'Kokku (€)'],
+                csvHeaders: ['Periood', 'Külm vesi, eelmine (m³)', 'Külm vesi, praegune (m³)', 'Külm vesi, tarbimine (m³)', 'Külma vee tariif (€/m³)', 'Külma vee summa (€)', 'Soe vesi, eelmine (m³)', 'Soe vesi, praegune (m³)', 'Soe vesi, tarbimine (m³)', 'Sooja vee tariif (€/m³)', 'Sooja vee summa (€)', 'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Elektri tariifi tüüp', 'Börsihind (€/kWh)', 'Müüja marginaal (€/kWh)', 'Võrgutasu (€/kWh)', 'Kütte tüüp', 'Kütte tariif (€/m²)', 'Korteri pind (m²)', 'Kütte summa (€)', 'Muud kulud (€)', 'Kokku (€)'],
                 resetBtn: 'Taasta algandmed',
                 resetConfirmTitle: 'Kas taastada algandmed?',
                 resetConfirmBody: 'Näitude ajalugu kustutatakse ja näidud taastatakse sissekolimise väärtustele. Seda ei saa tagasi võtta.',
@@ -701,8 +838,6 @@
                 sinceMoveIn: 'Sissekolimisest',
                 chartTitle: 'Tarbimine kuude kaupa',
                 chartSum: 'Kokku perioodide eest',
-                miniChartTitle: 'Kuude kaupa, €',
-                miniChartMore: 'Vaata lähemalt',
                 sanityPrefix: 'Kontrolli näitu:',
                 sanityTimes: 'eelmise perioodiga võrreldes',
                 noData: '—',
@@ -718,6 +853,128 @@
                 undoDelete: 'Võta tagasi',
                 toastDeleteUndone: 'Kirje taastatud',
                 months: ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember']
+            },
+            en: {
+                appTitle: 'Meters and calculation',
+                waterTariffLabel: 'Cold water (€/m³)',
+                hotTariffLabel: 'Hot water (€/m³)',
+                elecTariffLabel: 'Electricity (€/kWh)',
+                elecModeFixed: 'Fixed',
+                elecModeExchange: 'Exchange',
+                spotPriceLabel: 'Spot, period average',
+                sellerMarginLabel: 'Seller margin',
+                networkFeeLabel: 'Network fee',
+                exchangeHint: 'Enter the period average spot price manually (Elering / Nord Pool); the app is offline and does not fetch prices itself.',
+                effectiveTariff: 'Effective tariff: {value} €/kWh',
+                coldWater: 'Cold water',
+                hotWater: 'Hot water',
+                photoBtn: 'Meter photo',
+                photoRemove: 'Remove photo',
+                photoHint: 'Check the digits against the photo and enter the reading manually.',
+                photoRecognized: 'Recognised: {value}. Check the digits before saving!',
+                photoNotRecognized: 'Digits could not be recognised automatically. Check the photo and enter manually.',
+                splitTitle: 'Split the bill',
+                splitPeople: 'People',
+                splitShares: 'Shares % (optional)',
+                splitSharesPlaceholder: 'e.g. 60, 40',
+                splitCopyBtn: 'Copy summary',
+                splitPerson: 'Person {n}',
+                splitSummaryTitle: 'Meters {period}: total {total} €',
+                toastSplitCopied: 'Summary copied',
+                heating: 'Heating',
+                otherCosts: 'Other costs',
+                otherCostsLabel: 'Waste, maintenance etc. (€/month)',
+                yearlyTotal: 'Total for the last {count} periods: {value} €',
+                heatingOff: 'Off',
+                heatingArea: 'By area',
+                heatingFixedMode: 'Fixed sum',
+                heatingRateLabel: 'Tariff (€/m²)',
+                apartmentAreaLabel: 'Apartment area (m²)',
+                heatingFixedLabel: 'Monthly sum (€)',
+                dataTitle: 'Data and reminder',
+                backupHint: 'One-file backup: history, tariffs, settings and move-in readings. For moving to a new phone.',
+                exportBackupBtn: 'Download backup',
+                importBackupBtn: 'Restore from backup',
+                backupConfirmTitle: 'Restore backup?',
+                backupConfirmBody: 'Current data will be replaced with the file data: {count} history entries. You can undo from the notification after restoring.',
+                backupConfirmBtn: 'Restore',
+                toastBackupExported: 'Backup saved',
+                toastBackupRestored: 'Backup restored',
+                toastBackupUndone: 'Restore undone',
+                toastBackupError: 'Restore failed: the file does not look like an Arved backup, data unchanged',
+                toastBackupTooBig: 'Backup file is too large',
+                reminderDue: 'Time to take meter readings',
+                reminderDone: 'Done',
+                reminderEnable: 'Remind me to take readings',
+                reminderDayLabel: 'Day of month (1–28)',
+                reminderHint: 'The app is offline and cannot send push by itself: it shows a reminder when opened and a notification if you allow it. A phone calendar event is the reliable option.',
+                reminderIcsBtn: 'Add to calendar (.ics)',
+                reminderNotifyBtn: 'Allow notifications',
+                reminderTitle: 'Take meter readings',
+                reminderBody: 'Open Arved and enter the current water and electricity readings.',
+                toastReminderIcs: 'Calendar file saved, open it to add the event',
+                toastNotifyGranted: 'Notifications allowed',
+                toastNotifyDenied: 'Notifications are blocked in the browser, use the calendar',
+                electricity: 'Electricity',
+                prevReading: 'Previous reading',
+                currReading: 'Current reading',
+                enterCurrent: 'Enter current...',
+                valError: 'Current value is below the previous one',
+                consumption: 'Usage',
+                amount: 'Amount',
+                totalToPay: 'Total to pay',
+                forecastNext: 'Next period forecast: ~{value} €',
+                forecastBasisYear: '(same month last year)',
+                forecastBasisAvg: '(average of {count} periods)',
+                periodPlaceholder: 'Period (e.g. December 2026)',
+                saveBtn: 'Save and carry over',
+                historyTitle: 'Reading history',
+                historyHint: 'Tap ↻ to load an entry into the calculator',
+                exportCsvBtn: 'Export CSV',
+                importCsvBtn: 'Import CSV',
+                importCsvAria: 'Import history from a CSV file',
+                exportCsvAria: 'Export history to a CSV file',
+                toastCsvExported: 'History CSV saved',
+                toastCsvImported: 'Import done: added {added}, updated {updated}, skipped {skipped}',
+                toastCsvImportUndone: 'Import undone, history restored',
+                toastCsvImportError: 'Import failed: the file does not look like an Arved export, history unchanged',
+                toastCsvImportEmpty: 'The file is empty — nothing to import',
+                toastCsvImportNoValid: 'No valid entries in the file (rows skipped: {skipped}), history unchanged',
+                toastCsvImportTooBig: 'The file is too large for history import',
+                csvHeaders: ['Period', 'Cold water prev (m³)', 'Cold water curr (m³)', 'Cold water diff (m³)', 'Cold water tariff (€/m³)', 'Cold water cost (€)', 'Hot water prev (m³)', 'Hot water curr (m³)', 'Hot water diff (m³)', 'Hot water tariff (€/m³)', 'Hot water cost (€)', 'Electricity prev (kWh)', 'Electricity curr (kWh)', 'Electricity diff (kWh)', 'Electricity tariff (€/kWh)', 'Electricity cost (€)', 'Electricity tariff mode', 'Spot price (€/kWh)', 'Seller margin (€/kWh)', 'Network fee (€/kWh)', 'Heating mode', 'Heating rate (€/m²)', 'Apartment area (m²)', 'Heating cost (€)', 'Other costs (€)', 'Total (€)'],
+                resetBtn: 'Reset to initial',
+                resetConfirmTitle: 'Reset data?',
+                resetConfirmBody: 'Reading history will be deleted and readings return to the move-in values. This cannot be undone.',
+                cancelBtn: 'Cancel',
+                themeToLight: 'Light theme',
+                themeToDark: 'Dark theme',
+                confirmResetBtn: 'Reset',
+                restoreShort: 'Load',
+                deleteShort: 'Delete',
+                emptyHistory: 'Reading history is empty',
+                baseTitle: 'Move-in readings',
+                baseHint: 'Reference point for usage since move-in',
+                baseWater: 'Cold water (m³)',
+                baseHot: 'Hot water (m³)',
+                baseElec: 'Electricity (kWh)',
+                sinceMoveIn: 'Since move-in',
+                chartTitle: 'Usage by month',
+                chartSum: 'Total for the periods',
+                sanityPrefix: 'Check the reading:',
+                sanityTimes: 'vs previous period',
+                noData: '—',
+                pwaTip: 'To add to the home screen: open the browser menu (⋮ or Share) → Add to Home Screen.',
+                toastFillAll: 'Fill in all current readings',
+                toastFixErr: 'Fix the error in the readings',
+                toastSaved: 'Saved and carried to the new month!',
+                toastLoaded: 'Readings loaded',
+                toastDeleted: 'Entry deleted',
+                toastReset: 'Data reset to initial',
+                trendVsPrev: 'vs previous period',
+                installBtn: 'Install app',
+                undoDelete: 'Undo',
+                toastDeleteUndone: 'Entry restored',
+                months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
             }
         };
 
@@ -734,6 +991,7 @@
         const els = {
             langRuBtn: document.getElementById('langRuBtn'),
             langEtBtn: document.getElementById('langEtBtn'),
+            langEnBtn: document.getElementById('langEnBtn'),
             waterTariff: document.getElementById('waterTariff'),
             hotTariff: document.getElementById('hotTariff'),
             elecTariff: document.getElementById('elecTariff'),
@@ -759,11 +1017,6 @@
             hotDiff: document.getElementById('hotDiff'),
             hotCost: document.getElementById('hotCost'),
             forecastLine: document.getElementById('forecastLine'),
-            budgetGoal: document.getElementById('budgetGoal'),
-            budgetBlock: document.getElementById('budgetBlock'),
-            budgetBar: document.getElementById('budgetBar'),
-            budgetText: document.getElementById('budgetText'),
-            budgetForecastText: document.getElementById('budgetForecastText'),
             splitPeople: document.getElementById('splitPeople'),
             splitShares: document.getElementById('splitShares'),
             splitResult: document.getElementById('splitResult'),
@@ -776,10 +1029,6 @@
             chartBars: document.getElementById('chartBars'),
             chartAxis: document.getElementById('chartAxis'),
             chartTotal: document.getElementById('chartTotal'),
-            miniChart: document.getElementById('miniChart'),
-            miniChartBars: document.getElementById('miniChartBars'),
-            miniChartAxis: document.getElementById('miniChartAxis'),
-            miniChartMore: document.getElementById('miniChartMore'),
             baseWater: document.getElementById('baseWater'),
             baseHot: document.getElementById('baseHot'),
             baseElec: document.getElementById('baseElec'),
@@ -808,6 +1057,32 @@
             toastText: document.getElementById('toastText'),
             toastDot: document.getElementById('toastDot'),
             toastAction: document.getElementById('toastAction'),
+            heatingOffBtn: document.getElementById('heatingOffBtn'),
+            heatingAreaBtn: document.getElementById('heatingAreaBtn'),
+            heatingFixedBtn: document.getElementById('heatingFixedBtn'),
+            heatingAreaFields: document.getElementById('heatingAreaFields'),
+            heatingFixedFields: document.getElementById('heatingFixedFields'),
+            heatingRate: document.getElementById('heatingRate'),
+            apartmentArea: document.getElementById('apartmentArea'),
+            heatingFixed: document.getElementById('heatingFixed'),
+            heatingCost: document.getElementById('heatingCost'),
+            otherCosts: document.getElementById('otherCosts'),
+            otherCost: document.getElementById('otherCost'),
+            yearlyLine: document.getElementById('yearlyLine'),
+            exportBackupBtn: document.getElementById('exportBackupBtn'),
+            importBackupBtn: document.getElementById('importBackupBtn'),
+            importBackupInput: document.getElementById('importBackupInput'),
+            backupModal: document.getElementById('backupModal'),
+            backupModalBody: document.getElementById('backupModalBody'),
+            backupCancelBtn: document.getElementById('backupCancelBtn'),
+            backupConfirmBtn: document.getElementById('backupConfirmBtn'),
+            reminderBanner: document.getElementById('reminderBanner'),
+            reminderDoneBtn: document.getElementById('reminderDoneBtn'),
+            reminderEnabled: document.getElementById('reminderEnabled'),
+            reminderFields: document.getElementById('reminderFields'),
+            reminderDay: document.getElementById('reminderDay'),
+            reminderIcsBtn: document.getElementById('reminderIcsBtn'),
+            reminderNotifyBtn: document.getElementById('reminderNotifyBtn'),
             installBtn: document.getElementById('installBtn')
         };
 
@@ -859,19 +1134,32 @@
             els.effectiveTariff.classList.toggle('hidden', !exchange);
         }
 
+        // Отопление: выкл / по площади (€/м²) / фиксированная сумма
+        let heatingMode = 'off';
+
+        function applyHeatingMode(mode) {
+            heatingMode = mode === 'area' || mode === 'fixed' ? mode : 'off';
+            const active = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const idle = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            els.heatingOffBtn.className = heatingMode === 'off' ? active : idle;
+            els.heatingAreaBtn.className = heatingMode === 'area' ? active : idle;
+            els.heatingFixedBtn.className = heatingMode === 'fixed' ? active : idle;
+            els.heatingAreaFields.classList.toggle('hidden', heatingMode !== 'area');
+            els.heatingAreaFields.classList.toggle('flex', heatingMode === 'area');
+            els.heatingFixedFields.classList.toggle('hidden', heatingMode !== 'fixed');
+        }
+
         // Переключение языка интерфейса
         function setLanguage(lang) {
-            currentLang = lang === 'et' ? 'et' : 'ru';
+            currentLang = lang === 'et' || lang === 'en' ? lang : 'ru';
             localStorage.setItem(STORAGE_KEY_LANG, currentLang);
             document.documentElement.lang = currentLang;
 
-            if (currentLang === 'ru') {
-                els.langRuBtn.className = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
-                els.langEtBtn.className = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
-            } else {
-                els.langEtBtn.className = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
-                els.langRuBtn.className = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
-            }
+            const langActive = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const langIdle = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            els.langRuBtn.className = currentLang === 'ru' ? langActive : langIdle;
+            els.langEtBtn.className = currentLang === 'et' ? langActive : langIdle;
+            els.langEnBtn.className = currentLang === 'en' ? langActive : langIdle;
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
@@ -1058,6 +1346,18 @@
             els.forecastLine.classList.remove('hidden');
         }
 
+        function renderYearly() {
+            const yearly = Calc.yearlyTotal(historyData);
+            if (!yearly) {
+                els.yearlyLine.classList.add('hidden');
+                els.yearlyLine.textContent = '';
+                return;
+            }
+            els.yearlyLine.textContent = fillTemplate(t('yearlyTotal'),
+                { count: yearly.periodsUsed, value: fmtMoney(yearly.amount) });
+            els.yearlyLine.classList.remove('hidden');
+        }
+
         // Деление счёта: равные доли или свои проценты
         function currentSplit(total) {
             const sharesText = els.splitShares.value.trim();
@@ -1127,6 +1427,12 @@
             const status = document.querySelector(`[data-photo-status="${meter}"]`);
             const removeBtn = document.querySelector(`[data-photo-remove="${meter}"]`);
             if (!btn || !input || !preview || !img) return;
+            // Без распознавания (iOS/Safari) фото только мешает: прячем.
+            // Feature-detect, без разбора user-agent.
+            if (!('TextDetector' in window)) {
+                btn.closest('div').classList.add('hidden');
+                return;
+            }
             let objectUrl = null;
 
             btn.addEventListener('click', () => input.click());
@@ -1173,27 +1479,6 @@
             });
         }
 
-        function renderBudget(total) {
-            const forecast = Calc.forecastNextPeriod(historyData);
-            const progress = Calc.budgetProgress(total, els.budgetGoal.value, forecast ? forecast.amount : null);
-            if (!progress) {
-                els.budgetBlock.classList.add('hidden');
-                return;
-            }
-            els.budgetBlock.classList.remove('hidden');
-            els.budgetBar.style.width = `${Math.min(100, progress.percent)}%`;
-            els.budgetBar.className = `h-full rounded-full transition-all ${progress.status === 'over' ? 'bg-rose-500' : progress.percent >= 85 ? 'bg-amber-500' : 'bg-emerald-500'}`;
-            const over = progress.status === 'over';
-            els.budgetText.textContent = t(over ? 'budgetOver' : 'budgetRemaining')
-                .replace('{value}', fmtMoney(Math.abs(progress.remaining)))
-                .replace('{goal}', fmtMoney(progress.goal))
-                .replace('{percent}', progress.percent);
-            els.budgetText.className = `text-xs font-semibold mt-2 ${over ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
-            els.budgetForecastText.textContent = progress.forecastPercent === null
-                ? ''
-                : t('budgetForecast').replace('{percent}', progress.forecastPercent);
-        }
-
         // Основной расчёт и обновление UI
         function calculate() {
             const state = Calc.computeReadings({
@@ -1209,7 +1494,12 @@
                 prevHot: els.prevHot.value,
                 currHot: els.currHot.value,
                 prevElec: els.prevElec.value,
-                currElec: els.currElec.value
+                currElec: els.currElec.value,
+                heatingMode,
+                heatingRate: els.heatingRate.value,
+                apartmentArea: els.apartmentArea.value,
+                heatingFixed: els.heatingFixed.value,
+                otherCosts: els.otherCosts.value
             });
             const { pWater, cWater, waterDiff, waterCost, pHot, cHot, hotDiff, hotCost, pElec, cElec, elecDiff, elecCost, total } = state;
 
@@ -1228,13 +1518,15 @@
             els.elecDiff.textContent = `${elecDiff} kWh`;
             els.elecCost.textContent = `${fmtMoney(elecCost)} €`;
 
+            els.heatingCost.textContent = `${fmtMoney(state.heatingCost)} €`;
+            els.otherCost.textContent = `${fmtMoney(state.otherCost)} €`;
             els.totalCost.textContent = `${fmtMoney(total)} €`;
 
             updateSinceMoveIn(pWater, cWater, pElec, cElec, pHot, cHot);
             checkSanity(waterDiff, elecDiff, hotDiff);
             renderForecast();
+            renderYearly();
             renderSplit(total);
-            renderBudget(total);
 
             const lastPeriod = historyData.find(x => x.waterDiff > 0);
             const lastHotPeriod = historyData.find(x => x.hotDiff > 0);
@@ -1287,6 +1579,18 @@
                     sellerMargin: state.sellerMargin,
                     networkFee: state.networkFee
                 } : {}),
+                ...(state.heatingMode !== 'off' ? {
+                    heatingMode: state.heatingMode,
+                    ...(state.heatingMode === 'area' ? {
+                        heatingRate: state.heatingRate,
+                        apartmentArea: state.apartmentArea
+                    } : { heatingFixed: state.heatingFixed }),
+                    heatingCost: state.heatingCost
+                } : {}),
+                ...(state.otherCost > 0 ? {
+                    otherCosts: state.otherCosts,
+                    otherCost: state.otherCost
+                } : {}),
                 total: state.total
             };
 
@@ -1312,7 +1616,6 @@
         // График расхода по периодам
         const CHART_METRICS = {
             total: { field: 'total', unit: '€', format: (v) => `${fmtMoney(v)} €`, axis: (v) => fmtMoney(v) },
-            water: { field: 'waterDiff', unit: 'm³', value: (item) => (Number(item.waterDiff) || 0) + (Number(item.hotDiff) || 0), format: (v) => `${fmtWater(v)} m³`, axis: (v) => fmtWater(v) },
             elec: { field: 'elecDiff', unit: 'kWh', format: (v) => `${Math.round(v)} kWh`, axis: (v) => String(Math.round(v)) }
         };
         let chartMetric = 'total';
@@ -1334,9 +1637,6 @@
 
             if (entries.length === 0) {
                 els.chartSection.classList.add('hidden');
-                els.miniChart.classList.add('hidden');
-                els.miniChartBars.innerHTML = '';
-                els.miniChartAxis.innerHTML = '';
                 return;
             }
 
@@ -1364,35 +1664,6 @@
 
             els.chartTotal.textContent = metric.format(sum);
             updateChartTabs();
-            renderMiniChart();
-        }
-
-        function renderMiniChart() {
-            const entries = historyData.slice().reverse().slice(-6);
-
-            if (entries.length === 0) {
-                els.miniChart.classList.add('hidden');
-                els.miniChartBars.innerHTML = '';
-                els.miniChartAxis.innerHTML = '';
-                return;
-            }
-
-            els.miniChart.classList.remove('hidden');
-
-            const values = entries.map(item => Math.max(0, Number(item.total) || 0));
-            const max = Math.max(...values, 0);
-
-            els.miniChartBars.innerHTML = entries.map((item, i) => {
-                const value = values[i];
-                const height = max > 0 ? Math.max(3, Math.round((value / max) * 40)) : 3;
-                return `<div class="flex-1 min-w-0 flex items-end" title="${chartLabel(item.date)} · ${fmtMoney(value)} €">
-                    <div class="w-full rounded-t bg-emerald-500 dark:bg-emerald-400" style="height:${height}px"></div>
-                </div>`;
-            }).join('');
-
-            els.miniChartAxis.innerHTML = entries.map(item =>
-                `<span class="flex-1 min-w-0 text-[10px] leading-none text-center text-day-soft dark:text-night-soft truncate">${chartLabel(item.date).split(' ')[0]}</span>`
-            ).join('');
         }
 
         // Экспорт истории в CSV (формат — см. historyToCsv в calc.js)
@@ -1495,6 +1766,180 @@
             );
         }
 
+
+        // Резервная копия всех данных одним JSON (логика — в calc.js)
+        const STORAGE_KEY_REMINDER = 'tallinn_local_reminder_v1';
+        let reminderSettings = { enabled: false, day: 25, lastDoneMonth: '' };
+
+        function loadReminderSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_REMINDER));
+                if (saved) {
+                    reminderSettings = {
+                        enabled: Boolean(saved.enabled),
+                        day: Math.min(28, Math.max(1, parseInt(saved.day, 10) || 25)),
+                        lastDoneMonth: typeof saved.lastDoneMonth === 'string' ? saved.lastDoneMonth : ''
+                    };
+                }
+            } catch (e) {}
+            els.reminderEnabled.checked = reminderSettings.enabled;
+            els.reminderDay.value = reminderSettings.day;
+            els.reminderFields.classList.toggle('hidden', !reminderSettings.enabled);
+        }
+
+        function saveReminderSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEY_REMINDER, JSON.stringify(reminderSettings));
+            } catch (e) {}
+        }
+
+        // Баннер при открытии + Notification, если разрешено. Настоящий
+        // background push без сервера невозможен — не обещаем его.
+        function checkReminder() {
+            if (!reminderSettings.enabled) {
+                els.reminderBanner.classList.add('hidden');
+                els.reminderBanner.classList.remove('flex');
+                return;
+            }
+            const status = Calc.reminderStatus(reminderSettings.day, new Date(), reminderSettings.lastDoneMonth);
+            els.reminderBanner.classList.toggle('hidden', !status.due);
+            els.reminderBanner.classList.toggle('flex', status.due);
+            if (status.due && 'Notification' in window && Notification.permission === 'granted') {
+                const notifiedKey = `arved-reminder-notified-${status.monthKey}`;
+                try {
+                    if (!sessionStorage.getItem(notifiedKey)) {
+                        sessionStorage.setItem(notifiedKey, '1');
+                        new Notification(t('reminderTitle'), { body: t('reminderBody') });
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function downloadFile(content, type, filename) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function dateStamp() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function collectBackupState() {
+            let inputs = {};
+            let base = {};
+            try { inputs = JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS)) || {}; } catch (e) {}
+            try { base = JSON.parse(localStorage.getItem(STORAGE_KEY_BASE)) || {}; } catch (e) {}
+            return {
+                history: historyData,
+                inputs,
+                base,
+                lang: currentLang,
+                theme: isDarkTheme() ? 'dark' : 'light',
+                reminder: reminderSettings
+            };
+        }
+
+        function handleExportBackup() {
+            saveLocalInputs();
+            saveLocalBase();
+            const backup = Calc.serializeBackup(collectBackupState());
+            downloadFile(JSON.stringify(backup, null, 2), 'application/json',
+                `arved-backup-${dateStamp()}.json`);
+            showToast(t('toastBackupExported'));
+        }
+
+        let pendingBackup = null;
+
+        async function handleImportBackupFile(file) {
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast(t('toastBackupTooBig'), true);
+                return;
+            }
+            let text;
+            try {
+                text = typeof file.text === 'function' ? await file.text() : await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsText(file);
+                });
+            } catch (e) {
+                showToast(t('toastBackupError'), true);
+                return;
+            }
+            const parsed = Calc.parseBackup(text);
+            if (!parsed.ok) {
+                showToast(t('toastBackupError'), true);
+                return;
+            }
+            pendingBackup = parsed.data;
+            els.backupModalBody.textContent = fillTemplate(t('backupConfirmBody'),
+                { count: parsed.data.history.length });
+            els.backupModal.classList.remove('hidden');
+            els.backupModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            els.backupConfirmBtn.focus();
+        }
+
+        function closeBackupDialog() {
+            pendingBackup = null;
+            els.backupModal.classList.add('hidden');
+            els.backupModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function applyBackupData(data) {
+            historyData = data.history.map((item, i) => ({
+                id: item.id || `backup-${Date.now()}-${i}`,
+                createdAt: item.createdAt || Date.now() + i,
+                ...item
+            }));
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+            localStorage.setItem(STORAGE_KEY_INPUTS, JSON.stringify(data.inputs));
+            localStorage.setItem(STORAGE_KEY_BASE, JSON.stringify(data.base));
+            if (data.reminder) {
+                reminderSettings = data.reminder;
+                saveReminderSettings();
+            }
+            applyTheme(data.theme, true);
+            initApp();
+            loadReminderSettings();
+            setLanguage(data.lang);
+            checkReminder();
+        }
+
+        function handleConfirmBackup() {
+            if (!pendingBackup) return;
+            const data = pendingBackup;
+            // Снапшот для отмены: всё, что восстановление перезапишет.
+            const snapshot = {
+                history: historyData,
+                inputs: (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_INPUTS)) || {}; } catch (e) { return {}; } })(),
+                base: (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY_BASE)) || {}; } catch (e) { return {}; } })(),
+                lang: currentLang,
+                theme: isDarkTheme() ? 'dark' : 'light',
+                reminder: { ...reminderSettings }
+            };
+            closeBackupDialog();
+            applyBackupData(data);
+            showToast(t('toastBackupRestored'), false, {
+                label: t('undoDelete'),
+                onClick: () => {
+                    applyBackupData(snapshot);
+                    showToast(t('toastBackupUndone'));
+                }
+            });
+        }
+
         // Отрисовка истории карточками
         function renderHistory() {
             els.exportCsvBtn.disabled = historyData.length === 0;
@@ -1545,6 +1990,8 @@
                             </div>
                         </div>
 
+                        ${item.otherCost ? `<div class="mt-2 text-xs"><span class="text-[10px] uppercase tracking-wider text-day-muted dark:text-night-muted">${t('otherCosts')}</span> <span class="font-bold tabular-nums text-slate-900 dark:text-slate-100">${fmtMoney(item.otherCost)} €</span></div>` : ''}
+                        ${item.heatingCost ? `<div class="mt-2 text-xs"><span class="text-[10px] uppercase tracking-wider text-day-muted dark:text-night-muted">${t('heating')}</span> <span class="font-bold tabular-nums text-slate-900 dark:text-slate-100">${fmtMoney(item.heatingCost)} €</span></div>` : ''}
                         <div class="mt-2 flex items-center justify-end gap-1">
                             <button type="button" onclick="restoreEntry('${item.id}')"
                                 class="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-day-soft dark:text-night-soft hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer">
@@ -1592,6 +2039,12 @@
                 applyElecMode('fixed');
                 if (item.elecTariff) els.elecTariff.value = item.elecTariff;
             }
+
+            applyHeatingMode(item.heatingMode || 'off');
+            if (item.heatingRate !== undefined) els.heatingRate.value = item.heatingRate;
+            if (item.apartmentArea !== undefined) els.apartmentArea.value = item.apartmentArea;
+            if (item.heatingFixed !== undefined) els.heatingFixed.value = item.heatingFixed;
+            els.otherCosts.value = item.otherCosts !== undefined ? item.otherCosts : '';
 
             calculate();
             saveLocalInputs();
@@ -1658,6 +2111,11 @@
             els.currHot.value = '';
             els.prevElec.value = '';
             els.currElec.value = '';
+            applyHeatingMode('off');
+            els.heatingRate.value = '';
+            els.apartmentArea.value = '';
+            els.heatingFixed.value = '';
+            els.otherCosts.value = '';
             els.periodLabel.value = getDefaultPeriodName();
             syncBaseMirror();
             saveLocalBase();
@@ -1686,7 +2144,11 @@
                     periodLabel: els.periodLabel.value,
                     splitPeople: els.splitPeople.value,
                     splitShares: els.splitShares.value,
-                    budgetGoal: els.budgetGoal.value
+                    heatingMode,
+                    heatingRate: els.heatingRate.value,
+                    apartmentArea: els.apartmentArea.value,
+                    heatingFixed: els.heatingFixed.value,
+                    otherCosts: els.otherCosts.value
                 }));
             } catch (e) {}
         }
@@ -1694,12 +2156,7 @@
         // Слушатели событий
         els.langRuBtn.addEventListener('click', () => setLanguage('ru'));
         els.langEtBtn.addEventListener('click', () => setLanguage('et'));
-        els.miniChartMore.addEventListener('click', () => {
-            chartMetric = 'total';
-            renderChart();
-            els.chartSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
-
+        els.langEnBtn.addEventListener('click', () => setLanguage('en'));
         document.querySelectorAll('.chart-tab').forEach(tab => {
             tab.addEventListener('click', () => {
                 chartMetric = tab.dataset.metric;
@@ -1722,9 +2179,15 @@
             });
         });
 
+        [els.heatingRate, els.apartmentArea, els.heatingFixed, els.otherCosts].forEach(input => {
+            input.addEventListener('input', () => { calculate(); saveLocalInputs(); });
+        });
+        els.heatingOffBtn.addEventListener('click', () => { applyHeatingMode('off'); calculate(); saveLocalInputs(); });
+        els.heatingAreaBtn.addEventListener('click', () => { applyHeatingMode('area'); calculate(); saveLocalInputs(); });
+        els.heatingFixedBtn.addEventListener('click', () => { applyHeatingMode('fixed'); calculate(); saveLocalInputs(); });
         els.elecModeFixedBtn.addEventListener('click', () => { applyElecMode('fixed'); calculate(); saveLocalInputs(); });
         els.elecModeExchangeBtn.addEventListener('click', () => { applyElecMode('exchange'); calculate(); saveLocalInputs(); });
-        [els.splitPeople, els.splitShares, els.budgetGoal].forEach(input => {
+        [els.splitPeople, els.splitShares].forEach(input => {
             input.addEventListener('input', () => { calculate(); saveLocalInputs(); });
         });
         els.splitCopyBtn.addEventListener('click', copySplitSummary);
@@ -1759,6 +2222,51 @@
                 event.dataTransfer.files[0];
             handleImportCsvFile(file);
         });
+        els.exportBackupBtn.addEventListener('click', handleExportBackup);
+        els.importBackupBtn.addEventListener('click', () => els.importBackupInput.click());
+        els.importBackupInput.addEventListener('change', () => {
+            const file = els.importBackupInput.files && els.importBackupInput.files[0];
+            els.importBackupInput.value = '';
+            handleImportBackupFile(file);
+        });
+        els.backupCancelBtn.addEventListener('click', closeBackupDialog);
+        els.backupConfirmBtn.addEventListener('click', handleConfirmBackup);
+        els.backupModal.addEventListener('click', (event) => {
+            if (event.target === els.backupModal) closeBackupDialog();
+        });
+        els.reminderEnabled.addEventListener('change', () => {
+            reminderSettings.enabled = els.reminderEnabled.checked;
+            els.reminderFields.classList.toggle('hidden', !reminderSettings.enabled);
+            saveReminderSettings();
+            checkReminder();
+        });
+        els.reminderDay.addEventListener('input', () => {
+            reminderSettings.day = Math.min(28, Math.max(1, parseInt(els.reminderDay.value, 10) || 25));
+            saveReminderSettings();
+            checkReminder();
+        });
+        els.reminderDoneBtn.addEventListener('click', () => {
+            reminderSettings.lastDoneMonth =
+                Calc.reminderStatus(reminderSettings.day, new Date(), '').monthKey;
+            saveReminderSettings();
+            checkReminder();
+        });
+        els.reminderIcsBtn.addEventListener('click', () => {
+            downloadFile(
+                Calc.buildReminderIcs(reminderSettings.day, t('reminderTitle'), t('reminderBody')),
+                'text/calendar', 'arved-reminder.ics');
+            showToast(t('toastReminderIcs'));
+        });
+        els.reminderNotifyBtn.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                showToast(t('toastNotifyDenied'), true);
+                return;
+            }
+            const permission = await Notification.requestPermission();
+            showToast(t(permission === 'granted' ? 'toastNotifyGranted' : 'toastNotifyDenied'),
+                permission !== 'granted');
+            checkReminder();
+        });
         els.resetDemoBtn.addEventListener('click', openResetDialog);
         els.resetCancelBtn.addEventListener('click', closeResetDialog);
         els.resetConfirmBtn.addEventListener('click', () => {
@@ -1773,6 +2281,9 @@
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && !els.resetModal.classList.contains('hidden')) {
                 closeResetDialog();
+            }
+            if (event.key === 'Escape' && !els.backupModal.classList.contains('hidden')) {
+                closeBackupDialog();
             }
         });
 
@@ -1833,7 +2344,11 @@
                     els.periodLabel.value = savedInputs.periodLabel ?? getDefaultPeriodName();
                     els.splitPeople.value = savedInputs.splitPeople ?? '2';
                     els.splitShares.value = savedInputs.splitShares ?? '';
-                    els.budgetGoal.value = savedInputs.budgetGoal ?? '';
+                    applyHeatingMode(savedInputs.heatingMode);
+                    els.heatingRate.value = savedInputs.heatingRate ?? '';
+                    els.apartmentArea.value = savedInputs.apartmentArea ?? '';
+                    els.heatingFixed.value = savedInputs.heatingFixed ?? '';
+                    els.otherCosts.value = savedInputs.otherCosts ?? '';
                 } else {
                     els.prevWater.value = base.water > 0 ? fmtWater(base.water) : '';
                     els.prevHot.value = base.hot > 0 ? fmtWater(base.hot) : '';
@@ -1849,9 +2364,12 @@
 
             calculate();
             renderHistory();
+            loadReminderSettings();
+            checkReminder();
         }
 
         applyElecMode(elecTariffMode);
+        applyHeatingMode(heatingMode);
         initApp();
 
         // Установка приложения на главный экран

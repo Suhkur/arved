@@ -98,7 +98,23 @@
             }
         }
 
-        const total = +(waterCost + hotCost + elecCost).toFixed(2);
+        // Heating (optional): by area (€/m² x apartment m², the usual
+        // housing-association way) or a fixed monthly sum. 'off' or
+        // absent contributes 0, so old data keeps working.
+        const heatingMode = input.heatingMode === 'area' || input.heatingMode === 'fixed'
+            ? input.heatingMode : 'off';
+        const heatingRate = Math.max(0, parseFloat(input.heatingRate) || 0);
+        const apartmentArea = Math.max(0, parseFloat(input.apartmentArea) || 0);
+        const heatingFixed = Math.max(0, parseFloat(input.heatingFixed) || 0);
+        const heatingCost = heatingMode === 'area'
+            ? +(heatingRate * apartmentArea).toFixed(2)
+            : heatingMode === 'fixed' ? +heatingFixed.toFixed(2) : 0;
+
+        // Other fixed costs (waste, maintenance, ...): €/month, optional.
+        const otherCosts = Math.max(0, parseFloat(input.otherCosts) || 0);
+        const otherCost = +otherCosts.toFixed(2);
+
+        const total = +(waterCost + hotCost + elecCost + heatingCost + otherCost).toFixed(2);
         const hotComplete = (isNaN(pHot) && isNaN(cHot)) || (!isNaN(pHot) && !isNaN(cHot));
         const hasHot = !isNaN(pHot) && !isNaN(cHot);
 
@@ -113,6 +129,8 @@
             pHot, cHot, hotDiff, hotCost, hTariff,
             pElec, cElec, elecDiff, elecCost, eTariff,
             elecTariffMode, spotPrice, sellerMargin, networkFee,
+            heatingMode, heatingRate, apartmentArea, heatingFixed, heatingCost,
+            otherCosts, otherCost,
             total
         };
     }
@@ -207,7 +225,7 @@
 
     /* Month names in both UI languages, for parsing saved labels only.
        A period saved while the UI was in one language must still parse
-       after switching to the other, so parsing accepts RU and ET names
+       after switching to the other, so parsing accepts RU, ET and EN names
        regardless of the current language; the result is rendered in the
        caller's `months`. No name is shared between the two lists with a
        different meaning, so a flat lookup is unambiguous. */
@@ -215,7 +233,9 @@
         ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
             'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
         ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni',
-            'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember']
+            'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember'],
+        ['January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December']
     ];
 
     function monthIndex(name) {
@@ -286,8 +306,12 @@
         'Electricity diff (kWh)', 'Electricity tariff (€/kWh)',
         'Electricity cost (€)', 'Electricity tariff mode',
         'Spot price (€/kWh)', 'Seller margin (€/kWh)', 'Network fee (€/kWh)',
-        'Total (€)'
+        'Heating mode', 'Heating rate (€/m²)', 'Apartment area (m²)',
+        'Heating cost (€)', 'Other costs (€)', 'Total (€)'
     ];
+    // Pre-heating export format (21 columns), still accepted on import.
+    const CSV_HEADERS_FALLBACK_25 = CSV_HEADERS_FALLBACK.slice(0, 24).concat('Total (€)');
+    const CSV_HEADERS_FALLBACK_21 = CSV_HEADERS_FALLBACK.slice(0, 20).concat('Total (€)');
     // Pre-hot-water export format (12 columns), still accepted on import.
     const CSV_HEADERS_FALLBACK_OLD = [
         'Period',
@@ -354,6 +378,12 @@
                 exchange ? csvNum(entry.spotPrice) : '',
                 exchange ? csvNum(entry.sellerMargin) : '',
                 exchange ? csvNum(entry.networkFee) : '',
+                csvCell(entry.heatingMode === 'area' || entry.heatingMode === 'fixed' ? entry.heatingMode : ''),
+                entry.heatingMode === 'area' ? csvNum(entry.heatingRate) : '',
+                entry.heatingMode === 'area' ? csvNum(entry.apartmentArea) : '',
+                entry.heatingMode === 'area' || entry.heatingMode === 'fixed'
+                    ? csvNum(entry.heatingCost, 2) : '',
+                entry.otherCost ? csvNum(entry.otherCost, 2) : '',
                 csvNum(entry.total, 2)
             ].join(';'));
         });
@@ -393,8 +423,11 @@
         'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)',
         'Сумма за электричество (€)', 'Тип тарифа электричества',
         'Биржевая цена (€/kWh)', 'Маржа продавца (€/kWh)', 'Сетевая плата (€/kWh)',
-        'Итого (€)'
+        'Тип отопления', 'Тариф отопления (€/м²)', 'Площадь квартиры (м²)',
+        'Сумма за отопление (€)', 'Прочие расходы (€)', 'Итого (€)'
     ];
+    const CSV_HEADERS_RU_25 = CSV_HEADERS_RU.slice(0, 24).concat('Итого (€)');
+    const CSV_HEADERS_RU_21 = CSV_HEADERS_RU.slice(0, 20).concat('Итого (€)');
     const CSV_HEADERS_ET = [
         'Periood', 'Külm vesi, eelmine (m³)', 'Külm vesi, praegune (m³)',
         'Külm vesi, tarbimine (m³)', 'Külma vee tariif (€/m³)', 'Külma vee summa (€)',
@@ -404,8 +437,11 @@
         'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)',
         'Elektri summa (€)', 'Elektri tariifi tüüp',
         'Börsihind (€/kWh)', 'Müüja marginaal (€/kWh)', 'Võrgutasu (€/kWh)',
-        'Kokku (€)'
+        'Kütte tüüp', 'Kütte tariif (€/m²)', 'Korteri pind (m²)',
+        'Kütte summa (€)', 'Muud kulud (€)', 'Kokku (€)'
     ];
+    const CSV_HEADERS_ET_25 = CSV_HEADERS_ET.slice(0, 24).concat('Kokku (€)');
+    const CSV_HEADERS_ET_21 = CSV_HEADERS_ET.slice(0, 20).concat('Kokku (€)');
     const CSV_HEADERS_RU_OLD = [
         'Период', 'Вода, предыдущее (м³)', 'Вода, текущее (м³)', 'Вода, расход (м³)',
         'Тариф воды (€/м³)', 'Сумма за воду (€)', 'Электричество, предыдущее (kWh)',
@@ -420,6 +456,8 @@
     ];
     const CSV_HEADER_SETS = [
         CSV_HEADERS_FALLBACK, CSV_HEADERS_RU, CSV_HEADERS_ET,
+        CSV_HEADERS_FALLBACK_25, CSV_HEADERS_RU_25, CSV_HEADERS_ET_25,
+        CSV_HEADERS_FALLBACK_21, CSV_HEADERS_RU_21, CSV_HEADERS_ET_21,
         CSV_HEADERS_FALLBACK_OLD, CSV_HEADERS_RU_OLD, CSV_HEADERS_ET_OLD
     ];
 
@@ -427,8 +465,8 @@
         return String(cell || '').replace(/^\uFEFF/, '').trim().toLowerCase();
     }
 
-    // Returns the column count of the matched format (21 current,
-    // 12 pre-hot-water), or 0 when the row is not a known header.
+    // Returns the column count of the matched format (26 current,
+    // 25 pre-other-costs, 21 pre-heating, 12 pre-hot-water), or 0.
     function csvHeaderColumns(cells) {
         if (!cells || cells.length < 2) return 0;
         const normalized = cells.map(normalizeHeader);
@@ -517,7 +555,7 @@
     }
 
     function csvRowToEntry(cells, columns) {
-        const width = columns === 12 ? 12 : 21;
+        const width = [12, 21, 25].includes(columns) ? columns : 26;
         // Trailing delimiter / empty extra cells are fine; real extra
         // data means this is not our format.
         const trimmed = cells.slice();
@@ -537,7 +575,7 @@
         const waterTariff = num(4);
         // Hot water + exchange columns exist only in the 21-column
         // format; old files simply have no hot meter / fixed tariff.
-        const hasHotCols = width === 21;
+        const hasHotCols = width >= 21;
         const prevHot = hasHotCols ? num(6) : null;
         const currHot = hasHotCols ? num(7) : null;
         const hotDiffFile = hasHotCols ? num(8) : null;
@@ -551,6 +589,11 @@
         const spotPrice = hasHotCols ? num(17) : null;
         const sellerMargin = hasHotCols ? num(18) : null;
         const networkFee = hasHotCols ? num(19) : null;
+        const heatingModeText = width >= 25 ? trimmed[20].trim().toLowerCase() : '';
+        const heatingRate = width >= 25 ? num(21) : null;
+        const apartmentArea = width >= 25 ? num(22) : null;
+        const heatingCostFile = width >= 25 ? num(23) : null;
+        const otherCostFile = width === 26 ? num(24) : null;
         const totalFile = num(width - 1);
 
         const required = [prevWater, currWater, waterDiffFile, prevElec, currElec, elecDiffFile, totalFile];
@@ -572,6 +615,11 @@
             (modeText === '' && [spotPrice, sellerMargin, networkFee].some(v => v !== null));
         if (modeText !== '' && modeText !== 'fixed' && modeText !== 'exchange') return null;
         if ([spotPrice, sellerMargin, networkFee].some(v => v !== null && (isNaN(v) || v < 0))) return null;
+        if (heatingModeText !== '' && heatingModeText !== 'area' && heatingModeText !== 'fixed') return null;
+        if ([heatingRate, apartmentArea, heatingCostFile].some(v => v !== null && (isNaN(v) || v < 0))) return null;
+        if (heatingModeText === 'area' && (heatingRate === null || apartmentArea === null)) return null;
+        if (heatingModeText === 'fixed' && heatingCostFile === null) return null;
+        if (otherCostFile !== null && (isNaN(otherCostFile) || otherCostFile < 0)) return null;
 
         const entry = {
             date,
@@ -601,6 +649,26 @@
             }
         }
 
+        let heatingCost = 0;
+        if (heatingModeText === 'area') {
+            entry.heatingMode = 'area';
+            entry.heatingRate = heatingRate;
+            entry.apartmentArea = apartmentArea;
+            heatingCost = +(heatingRate * apartmentArea).toFixed(2);
+            entry.heatingCost = heatingCost;
+        } else if (heatingModeText === 'fixed') {
+            entry.heatingMode = 'fixed';
+            heatingCost = +heatingCostFile.toFixed(2);
+            entry.heatingFixed = heatingCost;
+            entry.heatingCost = heatingCost;
+        }
+
+        const otherCost = otherCostFile ? +otherCostFile.toFixed(2) : 0;
+        if (otherCost > 0) {
+            entry.otherCosts = otherCost;
+            entry.otherCost = otherCost;
+        }
+
         // With all applicable tariffs the total is recomputed exactly
         // as computeReadings does; without them the file total stands.
         const tariffsKnown = waterTariff !== null && entry.elecTariff !== undefined &&
@@ -608,7 +676,7 @@
         entry.total = tariffsKnown
             ? +(+(entry.waterDiff * waterTariff).toFixed(2) +
                 (hasHot ? +(entry.hotDiff * hotTariff).toFixed(2) : 0) +
-                +(entry.elecDiff * entry.elecTariff).toFixed(2)).toFixed(2)
+                +(entry.elecDiff * entry.elecTariff).toFixed(2) + heatingCost + otherCost).toFixed(2)
             : +totalFile.toFixed(2);
         return entry;
     }
@@ -781,26 +849,206 @@
     }
 
 
-    /* Цель-бюджет на месяц: прогресс текущего итога и прогноза.
-       Returns null when no positive goal is set (UI hides the bar).
-       status: 'under' while total <= goal, 'over' above it;
-       forecastStatus likewise for the forecast amount when given. */
-    function budgetProgress(total, goal, forecastAmount) {
-        const g = Number(goal);
-        if (!isFinite(g) || g <= 0) return null;
-        const t = Math.max(0, Number(total) || 0);
-        const f = forecastAmount === null || forecastAmount === undefined
-            ? null : Math.max(0, Number(forecastAmount) || 0);
+    /* Итог за последние 12 периодов (история — новые первыми).
+       One number for the UI; null when there is no history at all. */
+    function yearlyTotal(historyData) {
+        const usable = (historyData || []).filter(item =>
+            item && isFinite(Number(item.total)) && Number(item.total) >= 0);
+        if (usable.length === 0) return null;
+        const recent = usable.slice(0, 12);
         return {
-            goal: +g.toFixed(2),
-            total: +t.toFixed(2),
-            forecast: f === null ? null : +f.toFixed(2),
-            remaining: +(g - t).toFixed(2),
-            percent: Math.round(t / g * 100),
-            forecastPercent: f === null ? null : Math.round(f / g * 100),
-            status: t > g ? 'over' : 'under',
-            forecastStatus: f === null ? null : (f > g ? 'over' : 'under')
+            amount: +recent.reduce((sum, item) => sum + Number(item.total), 0).toFixed(2),
+            periodsUsed: recent.length
         };
+    }
+
+    /* Резервная копия ВСЕХ данных одним JSON-файлом: история, текущие
+       поля/тарифы, показания при заселении, язык, тема, напоминание.
+       CSV переносит только историю — бэкап нужен при смене телефона.
+       `version` в файле — для совместимости будущих форматов.
+       serializeBackup takes plain state from index.html; parseBackup
+       validates and sanitizes, returning { ok, data, error } and
+       never trusting the file: unknown keys are dropped, history
+       entries must have a period label and finite non-negative
+       readings/total, settings are coerced to known values/strings. */
+    const BACKUP_VERSION = 1;
+    const BACKUP_INPUT_KEYS = [
+        'waterTariff', 'hotTariff', 'elecTariff', 'elecTariffMode',
+        'spotPrice', 'sellerMargin', 'networkFee',
+        'heatingMode', 'heatingRate', 'apartmentArea', 'heatingFixed', 'otherCosts',
+        'prevWater', 'currWater', 'prevHot', 'currHot',
+        'prevElec', 'currElec', 'periodLabel', 'splitPeople', 'splitShares'
+    ];
+    const BACKUP_HISTORY_NUMBERS = [
+        'prevWater', 'currWater', 'waterDiff', 'prevHot', 'currHot',
+        'hotDiff', 'hotTariff', 'prevElec', 'currElec', 'elecDiff',
+        'waterTariff', 'elecTariff', 'spotPrice', 'sellerMargin',
+        'networkFee', 'heatingRate', 'apartmentArea', 'heatingFixed',
+        'heatingCost', 'otherCosts', 'otherCost', 'total', 'createdAt'
+    ];
+
+    function serializeBackup(state, now) {
+        const source = state || {};
+        return {
+            app: 'arved',
+            version: BACKUP_VERSION,
+            exportedAt: new Date(now || Date.now()).toISOString(),
+            data: {
+                history: Array.isArray(source.history) ? source.history : [],
+                inputs: source.inputs || {},
+                base: source.base || {},
+                lang: source.lang === 'et' || source.lang === 'en' ? source.lang : 'ru',
+                theme: source.theme === 'light' ? 'light' : 'dark',
+                reminder: source.reminder || null
+            }
+        };
+    }
+
+    function sanitizeHistoryEntry(item) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+        const date = typeof item.date === 'string' ? item.date.trim() : '';
+        if (date === '') return null;
+        const entry = { date };
+        if (typeof item.id === 'string' && item.id !== '') entry.id = item.id;
+        for (const key of BACKUP_HISTORY_NUMBERS) {
+            if (item[key] === undefined || item[key] === null) continue;
+            const num = Number(item[key]);
+            if (!isFinite(num) || num < 0) return null;
+            entry[key] = num;
+        }
+        if (entry.prevWater === undefined || entry.currWater === undefined ||
+            entry.prevElec === undefined || entry.currElec === undefined ||
+            entry.total === undefined) return null;
+        if (entry.currWater < entry.prevWater || entry.currElec < entry.prevElec) return null;
+        if (entry.waterDiff === undefined) entry.waterDiff = +(entry.currWater - entry.prevWater).toFixed(3);
+        if (entry.elecDiff === undefined) entry.elecDiff = Math.round(entry.currElec - entry.prevElec);
+        if (item.elecTariffMode === 'exchange') entry.elecTariffMode = 'exchange';
+        if (item.heatingMode === 'area' || item.heatingMode === 'fixed') entry.heatingMode = item.heatingMode;
+        return entry;
+    }
+
+    function parseBackup(text) {
+        let parsed;
+        try {
+            parsed = typeof text === 'string' ? JSON.parse(text) : text;
+        } catch (e) {
+            return { ok: false, data: null, error: 'invalid-json' };
+        }
+        if (!parsed || typeof parsed !== 'object' || parsed.app !== 'arved' ||
+            !parsed.data || typeof parsed.data !== 'object') {
+            return { ok: false, data: null, error: 'not-arved-backup' };
+        }
+        if (Number(parsed.version) > BACKUP_VERSION) {
+            return { ok: false, data: null, error: 'newer-version' };
+        }
+        const raw = parsed.data;
+        if (!Array.isArray(raw.history)) {
+            return { ok: false, data: null, error: 'invalid-history' };
+        }
+        const history = [];
+        let skipped = 0;
+        raw.history.forEach(item => {
+            const entry = sanitizeHistoryEntry(item);
+            if (entry) history.push(entry);
+            else skipped++;
+        });
+        const inputs = {};
+        if (raw.inputs && typeof raw.inputs === 'object') {
+            BACKUP_INPUT_KEYS.forEach(key => {
+                if (raw.inputs[key] !== undefined && raw.inputs[key] !== null) {
+                    inputs[key] = String(raw.inputs[key]);
+                }
+            });
+        }
+        if (inputs.elecTariffMode !== 'exchange') inputs.elecTariffMode = 'fixed';
+        if (inputs.heatingMode !== 'area' && inputs.heatingMode !== 'fixed') inputs.heatingMode = 'off';
+        const base = {};
+        if (raw.base && typeof raw.base === 'object') {
+            ['water', 'elec', 'hot'].forEach(key => {
+                if (raw.base[key] !== undefined && raw.base[key] !== null) {
+                    base[key] = String(raw.base[key]);
+                }
+            });
+        }
+        let reminder = null;
+        if (raw.reminder && typeof raw.reminder === 'object') {
+            const day = Math.min(28, Math.max(1, parseInt(raw.reminder.day, 10) || 1));
+            reminder = {
+                enabled: Boolean(raw.reminder.enabled),
+                day,
+                lastDoneMonth: typeof raw.reminder.lastDoneMonth === 'string'
+                    ? raw.reminder.lastDoneMonth : ''
+            };
+        }
+        return {
+            ok: true,
+            error: null,
+            skipped,
+            data: {
+                history,
+                inputs,
+                base,
+                lang: raw.lang === 'et' || raw.lang === 'en' ? raw.lang : 'ru',
+                theme: raw.theme === 'light' ? 'light' : 'dark',
+                reminder
+            }
+        };
+    }
+
+    /* Напоминание снимать показания раз в месяц. Честный офлайн-PWA
+       подход: без сервера настоящий background push невозможен, поэтому
+       приложение показывает баннер при открытии, когда день наступил,
+       шлёт Notification, если разрешение дано и приложение открыто, а
+       надёжный вариант — .ics в календарь телефона. День ограничен
+       1..28, чтобы существовал в каждом месяце. */
+    function clampReminderDay(day) {
+        return Math.min(28, Math.max(1, parseInt(day, 10) || 1));
+    }
+
+    function reminderStatus(day, now, lastDoneMonth) {
+        const date = now || new Date();
+        const d = clampReminderDay(day);
+        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        const due = date.getDate() >= d && lastDoneMonth !== monthKey;
+        const next = date.getDate() < d
+            ? new Date(date.getFullYear(), date.getMonth(), d)
+            : new Date(date.getFullYear(), date.getMonth() + 1, d);
+        return { day: d, due, monthKey, nextDate: next };
+    }
+
+    function icsEscape(text) {
+        return String(text || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;')
+            .replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    }
+
+    function buildReminderIcs(day, title, description, now) {
+        const date = now || new Date();
+        const status = reminderStatus(day, date, '');
+        const start = status.nextDate;
+        const pad = n => String(n).padStart(2, '0');
+        const stamp = `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+            `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
+        const dtstart = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}T100000`;
+        return [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Arved//Meter reminder//EN',
+            'BEGIN:VEVENT',
+            `UID:arved-meter-reminder-${status.day}@arved`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART:${dtstart}`,
+            `RRULE:FREQ=MONTHLY;BYMONTHDAY=${status.day}`,
+            `SUMMARY:${icsEscape(title)}`,
+            `DESCRIPTION:${icsEscape(description)}`,
+            'BEGIN:VALARM',
+            'TRIGGER:PT0M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${icsEscape(title)}`,
+            'END:VALARM',
+            'END:VEVENT',
+            'END:VCALENDAR',
+            ''
+        ].join('\r\n');
     }
 
     return {
@@ -818,8 +1066,12 @@
         parseCsvHistory,
         mergeHistory,
         forecastNextPeriod,
+        yearlyTotal,
         splitBill,
         extractReadingFromText,
-        budgetProgress
+        serializeBackup,
+        parseBackup,
+        reminderStatus,
+        buildReminderIcs
     };
 });
