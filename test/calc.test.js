@@ -281,11 +281,14 @@ describe('period names', () => {
         assert.equal(Calc.nextPeriodName(null, RU_MONTHS, new Date(2026, 5, 15)), 'Июль 2026');
     });
 
-    test('month name from the other language does not parse', () => {
-        // Documents current behavior: switching language mid-history makes
-        // the saved label fall back to "next month from today".
+    test('month name from the other language still parses', () => {
+        // A label saved in one UI language must advance correctly after
+        // switching to the other; the result uses the current language.
         const now = new Date(2026, 0, 10);
-        assert.equal(Calc.nextPeriodName('Detsember 2025', RU_MONTHS, now), 'Февраль 2026');
+        assert.equal(Calc.nextPeriodName('Detsember 2025', RU_MONTHS, now), 'Январь 2026');
+        assert.equal(Calc.nextPeriodName('Декабрь 2025', ET_MONTHS, now), 'Jaanuar 2026');
+        assert.equal(Calc.nextPeriodName('Märts 2026', RU_MONTHS, now), 'Апрель 2026');
+        assert.equal(Calc.nextPeriodName('Март 2026', ET_MONTHS, now), 'Aprill 2026');
     });
 });
 

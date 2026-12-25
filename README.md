@@ -76,11 +76,18 @@ Any static host works: GitHub Pages, Netlify, Cloudflare Pages, Vercel, a VPS.
 ## Releasing an update
 
 The service worker answers from cache first, so a browser will keep showing the
-old files until the cache version changes:
+old files until the cache version changes. That bump is automatic: `VERSION`
+in `sw.js` is a content hash of the precached files, maintained by
+`scripts/bump-sw.js` — never edit it by hand.
 
-1. `npm run build`
-2. Bump `VERSION` at the top of `sw.js` (e.g. `arved-v1.0.1`).
+1. `npm run release` — rebuilds the CSS, bumps `VERSION` if any shipped
+   file changed, and runs the tests. (`npm run build` alone does the first
+   two; `npm run bump-sw` only the bump.)
+2. Commit, including the updated `sw.js`.
 3. Deploy.
+
+If a shipped file changes without a bump, `npm test` fails with a
+"stale VERSION" message, so a forgotten bump cannot slip through.
 
 `index.html` registers the worker, and when a new version takes over it reloads
 the page once so the fresh shell is shown. Old caches are deleted on activation.

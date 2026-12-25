@@ -163,9 +163,32 @@
         return `${months[date.getMonth()]} ${date.getFullYear()}`;
     }
 
+    /* Month names in both UI languages, for parsing saved labels only.
+       A period saved while the UI was in one language must still parse
+       after switching to the other, so parsing accepts RU and ET names
+       regardless of the current language; the result is rendered in the
+       caller's `months`. No name is shared between the two lists with a
+       different meaning, so a flat lookup is unambiguous. */
+    const MONTH_NAMES = [
+        ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+        ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni',
+            'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember']
+    ];
+
+    function monthIndex(name) {
+        const wanted = name.trim().toLowerCase();
+        for (const list of MONTH_NAMES) {
+            const idx = list.findIndex(m => m.toLowerCase() === wanted);
+            if (idx >= 0) return idx;
+        }
+        return -1;
+    }
+
     /* Следующий период после сохранённой записи. Parses "<Month> <Year>"
-       in the given month names; anything unparsable falls back to the
-       month after `now`. December rolls over to January of next year. */
+       with the month name in either RU or ET (see MONTH_NAMES above);
+       anything unparsable falls back to the month after `now`.
+       December rolls over to January of next year. */
     function nextPeriodName(fromLabel, months, now) {
         const date = now || new Date();
         const raw = (fromLabel || '').trim();
@@ -174,7 +197,7 @@
         if (spaceAt > 0) {
             const name = raw.slice(0, spaceAt);
             const year = parseInt(raw.slice(spaceAt + 1), 10);
-            const idx = months.indexOf(name);
+            const idx = monthIndex(name);
 
             if (idx >= 0 && !isNaN(year)) {
                 const nextIdx = (idx + 1) % 12;
