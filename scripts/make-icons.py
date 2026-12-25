@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the PWA icons in ../icons from the inline SVG mark.
+Droplet in the green accent on the A-dark sheet colour (#14181f over
+#0b0e13), matching the dark theme and manifest theme/background colours.
 
 Requires: pip install cairosvg
 Icons are already committed, so this only needs running if you change the artwork.
@@ -31,7 +33,7 @@ DEFS = """
 def squircle_svg():
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">'
-        + DEFS.format(bg0="#0f172a", bg1="#090d16")
+        + DEFS.format(bg0="#14181f", bg1="#0b0e13")
         + '<rect width="100" height="100" rx="22" fill="url(#bg)"/>'
         + f'<path d="{DROPLET}" fill="url(#drop)"/>'
         + f'<path d="{GLOSS}" fill="none" stroke="#d1fae5" stroke-opacity="0.55" stroke-width="3.2" stroke-linecap="round"/>'
@@ -42,7 +44,7 @@ def maskable_svg():
     # Full-bleed square, artwork inside the 80% safe zone for Android masks.
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">'
-        + DEFS.format(bg0="#111c33", bg1="#090d16")
+        + DEFS.format(bg0="#14181f", bg1="#0b0e13")
         + '<rect width="100" height="100" fill="url(#bg)"/>'
         + '<g transform="translate(50 50) scale(0.72) translate(-50 -50)">'
         + f'<path d="{DROPLET}" fill="url(#drop)"/>'

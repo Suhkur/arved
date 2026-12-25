@@ -15,7 +15,7 @@
     <link rel="manifest" href="manifest.json">
 
     <!-- Иконки -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f172a'/%3E%3Cpath d='M50 18c-16 18-26 30-26 42a26 26 0 0052 0c0-12-10-24-26-42z' fill='%2310b981'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2314181f'/%3E%3Cpath d='M50 18c-16 18-26 30-26 42a26 26 0 0052 0c0-12-10-24-26-42z' fill='%2310b981'/%3E%3C/svg%3E">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 
@@ -40,7 +40,7 @@
 </head>
 <body class="bg-day-bg text-slate-900 dark:bg-night-bg dark:text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-900 dark:selection:text-emerald-200">
 
-    <div class="max-w-2xl mx-auto bg-day-sheet dark:bg-night-sheet sm:my-8 sm:rounded-[36px] border border-transparent dark:border-night-line shadow-[0_24px_60px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)] px-6 pt-7 pb-8 sm:px-8">
+    <div class="max-w-2xl mx-auto bg-day-sheet dark:bg-night-sheet sm:my-8 sm:rounded-[36px] border border-transparent dark:border-night-line shadow-[0_24px_60px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.5)] px-5 pt-7 pb-8 sm:px-8">
         
         <!-- Баннер напоминания снять показания -->
         <div id="reminderBanner" class="hidden mb-5 flex items-start gap-3 rounded-[14px] bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300">
@@ -48,9 +48,20 @@
             <button type="button" id="reminderDoneBtn" data-i18n="reminderDone" class="shrink-0 font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer">Готово</button>
         </div>
 
+
+        <!-- Первый запуск: подсказка, пока история пуста -->
+        <div id="onboardingHint" class="hidden mb-6 rounded-[18px] border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-5 py-4">
+            <p class="font-bold text-[15px] text-slate-900 dark:text-slate-100" data-i18n="emptyTitle">Начнём с первого периода</p>
+            <ol class="mt-2 space-y-1.5 text-sm leading-relaxed text-day-soft dark:text-night-soft list-none">
+                <li><span class="font-bold text-emerald-600 dark:text-emerald-400">1.</span> <span data-i18n="emptyStep1">Проверьте тарифы сверху — вода, горячая вода и электричество.</span></li>
+                <li><span class="font-bold text-emerald-600 dark:text-emerald-400">2.</span> <span data-i18n="emptyStep2">Введите предыдущие и текущие показания счётчиков.</span></li>
+                <li><span class="font-bold text-emerald-600 dark:text-emerald-400">3.</span> <span data-i18n="emptyStep3">Нажмите «Сохранить и перенести» — запись появится в истории.</span></li>
+            </ol>
+        </div>
+
         <!-- Шапка приложения и настройки тарифов -->
         <header class="pb-6">
-            <div class="flex items-start justify-between gap-3 w-full">
+            <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-4 w-full">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.14em] text-day-muted dark:text-night-muted">Arved</p>
                     <h1 class="text-[30px] font-bold leading-[1.05] tracking-[-0.03em] text-slate-900 dark:text-slate-100 mt-1.5">
@@ -59,26 +70,26 @@
                     <p class="text-[15px] text-day-soft dark:text-night-soft mt-1.5">Tallinn</p>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 shrink-0 ml-auto">
                 <!-- Переключатель языка RU / ET -->
                 <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full shrink-0">
                     <button type="button" id="langRuBtn"
-                        class="px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none">
+                        class="px-3 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none">
                         RU
                     </button>
                     <button type="button" id="langEtBtn"
-                        class="px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white">
+                        class="px-3 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white">
                         ET
                     </button>
                     <button type="button" id="langEnBtn"
-                        class="px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white">
+                        class="px-3 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white">
                         EN
                     </button>
                 </div>
 
                 <!-- Переключатель темы -->
                 <button type="button" id="themeBtn" aria-label="Светлая тема" title="Светлая тема"
-                    class="p-2.5 rounded-full border border-day-line dark:border-night-line bg-transparent text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white transition cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                    class="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full border border-day-line dark:border-night-line bg-transparent text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white transition cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                     <svg id="themeIconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                     </svg>
@@ -110,8 +121,8 @@
                 <div class="flex flex-col">
                     <span class="text-xs font-semibold text-day-muted dark:text-night-muted" data-i18n="elecTariffLabel">Свет (€/кВт·ч)</span>
                     <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full mt-1.5 w-fit" role="group" aria-label="Electricity tariff mode">
-                        <button type="button" id="elecModeFixedBtn" aria-pressed="true" aria-controls="exchangeFields" data-i18n="elecModeFixed" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Фиксированный</button>
-                        <button type="button" id="elecModeExchangeBtn" aria-pressed="false" aria-expanded="false" aria-controls="exchangeFields" data-i18n="elecModeExchange" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Биржевой</button>
+                        <button type="button" id="elecModeFixedBtn" aria-pressed="true" aria-controls="exchangeFields" data-i18n="elecModeFixed" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">Фиксированный</button>
+                        <button type="button" id="elecModeExchangeBtn" aria-pressed="false" aria-expanded="false" aria-controls="exchangeFields" data-i18n="elecModeExchange" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">Биржевой</button>
                     </div>
                     <input type="number" inputmode="decimal" id="elecTariff" step="0.001" min="0" value="0.24" aria-label="Electricity tariff"
                         class="w-24 bg-day-field dark:bg-night-field border-0 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-[15px] focus:outline-none focus:ring-2 focus:ring-emerald-500 rounded-[14px] px-3 py-2 mt-1.5 transition">
@@ -159,12 +170,12 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="prevWater" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
+                            <label for="prevWater" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
                             <input type="number" inputmode="decimal" id="prevWater" step="0.001" placeholder="0000.000"
                                 class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-base placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                         </div>
                         <div>
-                            <label for="currWater" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
+                            <label for="currWater" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
                             <input type="number" inputmode="decimal" id="currWater" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
                                 class="w-full bg-emerald-50 dark:bg-emerald-500/10 border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-sm placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted outline-none ring-2 ring-emerald-500 transition">
                         </div>
@@ -174,14 +185,14 @@
                 <!-- Ошибка валидации воды -->
 
                 <div class="mt-3">
-                    <button type="button" data-photo-btn="water" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                    <button type="button" data-photo-btn="water" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">
                         <span data-i18n="photoBtn">Фото счётчика</span>
                     </button>
                     <input type="file" accept="image/*" capture="environment" data-photo-input="water" class="hidden" aria-hidden="true" tabindex="-1">
                     <div data-photo-preview="water" class="hidden mt-3">
                         <img data-photo-img="water" alt="" class="w-full max-h-72 object-contain rounded-[14px] border border-day-line dark:border-night-line cursor-zoom-in">
                         <p data-photo-status="water" class="text-xs text-day-muted dark:text-night-muted mt-2"></p>
-                        <button type="button" data-photo-remove="water" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-2 py-1.5 rounded-full">
+                        <button type="button" data-photo-remove="water" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-3 py-2.5 min-h-10 rounded-full">
                             <span data-i18n="photoRemove">Убрать фото</span>
                         </button>
                     </div>
@@ -224,12 +235,12 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="prevHot" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
+                            <label for="prevHot" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
                             <input type="number" inputmode="decimal" id="prevHot" step="0.001" placeholder="0000.000"
                                 class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-base placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                         </div>
                         <div>
-                            <label for="currHot" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
+                            <label for="currHot" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
                             <input type="number" inputmode="decimal" id="currHot" step="0.001" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
                                 class="w-full bg-emerald-50 dark:bg-emerald-500/10 border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-sm placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted outline-none ring-2 ring-emerald-500 transition">
                         </div>
@@ -238,14 +249,14 @@
 
 
                 <div class="mt-3">
-                    <button type="button" data-photo-btn="hot" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                    <button type="button" data-photo-btn="hot" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">
                         <span data-i18n="photoBtn">Фото счётчика</span>
                     </button>
                     <input type="file" accept="image/*" capture="environment" data-photo-input="hot" class="hidden" aria-hidden="true" tabindex="-1">
                     <div data-photo-preview="hot" class="hidden mt-3">
                         <img data-photo-img="hot" alt="" class="w-full max-h-72 object-contain rounded-[14px] border border-day-line dark:border-night-line cursor-zoom-in">
                         <p data-photo-status="hot" class="text-xs text-day-muted dark:text-night-muted mt-2"></p>
-                        <button type="button" data-photo-remove="hot" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-2 py-1.5 rounded-full">
+                        <button type="button" data-photo-remove="hot" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-3 py-2.5 min-h-10 rounded-full">
                             <span data-i18n="photoRemove">Убрать фото</span>
                         </button>
                     </div>
@@ -287,12 +298,12 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="prevElec" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
+                            <label for="prevElec" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="prevReading">Предыдущее показание</label>
                             <input type="number" inputmode="decimal" id="prevElec" step="1" placeholder="00000"
                                 class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-base placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                         </div>
                         <div>
-                            <label for="currElec" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
+                            <label for="currElec" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="currReading">Текущее показание</label>
                             <input type="number" inputmode="decimal" id="currElec" step="1" placeholder="Введите текущее..." data-i18n-placeholder="enterCurrent"
                                 class="w-full bg-emerald-50 dark:bg-emerald-500/10 border-0 rounded-[14px] px-3.5 py-3.5 text-slate-900 dark:text-slate-100 font-bold tabular-nums tracking-tight text-[21px] placeholder:text-sm placeholder:font-semibold placeholder:text-day-muted dark:placeholder:text-night-muted outline-none ring-2 ring-emerald-500 transition">
                         </div>
@@ -302,14 +313,14 @@
                 <!-- Ошибка валидации электричества -->
 
                 <div class="mt-3">
-                    <button type="button" data-photo-btn="elec" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                    <button type="button" data-photo-btn="elec" class="text-xs font-semibold text-day-soft dark:text-night-soft border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">
                         <span data-i18n="photoBtn">Фото счётчика</span>
                     </button>
                     <input type="file" accept="image/*" capture="environment" data-photo-input="elec" class="hidden" aria-hidden="true" tabindex="-1">
                     <div data-photo-preview="elec" class="hidden mt-3">
                         <img data-photo-img="elec" alt="" class="w-full max-h-72 object-contain rounded-[14px] border border-day-line dark:border-night-line cursor-zoom-in">
                         <p data-photo-status="elec" class="text-xs text-day-muted dark:text-night-muted mt-2"></p>
-                        <button type="button" data-photo-remove="elec" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-2 py-1.5 rounded-full">
+                        <button type="button" data-photo-remove="elec" class="text-xs font-semibold text-day-muted dark:text-night-muted hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer px-3 py-2.5 min-h-10 rounded-full">
                             <span data-i18n="photoRemove">Убрать фото</span>
                         </button>
                     </div>
@@ -342,24 +353,24 @@
                     <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">€</span>
                 </div>
                 <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full w-fit" role="group" aria-label="Heating mode">
-                    <button type="button" id="heatingOffBtn" data-i18n="heatingOff" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Выкл</button>
-                    <button type="button" id="heatingAreaBtn" data-i18n="heatingArea" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">По площади</button>
-                    <button type="button" id="heatingFixedBtn" data-i18n="heatingFixedMode" class="px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">Фикс. сумма</button>
+                    <button type="button" id="heatingOffBtn" data-i18n="heatingOff" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">Выкл</button>
+                    <button type="button" id="heatingAreaBtn" data-i18n="heatingArea" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">По площади</button>
+                    <button type="button" id="heatingFixedBtn" data-i18n="heatingFixedMode" class="px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">Фикс. сумма</button>
                 </div>
                 <div id="heatingAreaFields" class="hidden flex-wrap gap-3 mt-4">
                     <div>
-                        <label for="heatingRate" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="heatingRateLabel">Тариф (€/м²)</label>
+                        <label for="heatingRate" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="heatingRateLabel">Тариф (€/м²)</label>
                         <input type="number" inputmode="decimal" id="heatingRate" step="0.01" min="0" placeholder="1.20"
                             class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                     </div>
                     <div>
-                        <label for="apartmentArea" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="apartmentAreaLabel">Площадь квартиры (м²)</label>
+                        <label for="apartmentArea" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="apartmentAreaLabel">Площадь квартиры (м²)</label>
                         <input type="number" inputmode="decimal" id="apartmentArea" step="0.1" min="0" placeholder="54.5"
                             class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                     </div>
                 </div>
                 <div id="heatingFixedFields" class="hidden mt-4">
-                    <label for="heatingFixed" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="heatingFixedLabel">Сумма за месяц (€)</label>
+                    <label for="heatingFixed" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="heatingFixedLabel">Сумма за месяц (€)</label>
                     <input type="number" inputmode="decimal" id="heatingFixed" step="0.01" min="0" placeholder="85.00"
                         class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
@@ -375,7 +386,7 @@
                     <h2 class="font-bold text-[19px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="otherCosts">Прочие расходы</h2>
                     <span class="text-[13px] font-bold text-day-muted dark:text-night-muted">€</span>
                 </div>
-                <label for="otherCosts" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="otherCostsLabel">Мусор, обслуживание и т.п. (€/мес)</label>
+                <label for="otherCosts" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="otherCostsLabel">Мусор, обслуживание и т.п. (€/мес)</label>
                 <input type="number" inputmode="decimal" id="otherCosts" step="0.01" min="0" placeholder="0.00"
                     class="w-28 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 <div class="mt-4 flex items-baseline justify-between text-[15px]">
@@ -389,7 +400,7 @@
             <div>
                 <div>
                     <span class="text-[13px] font-semibold text-day-muted dark:text-night-muted" data-i18n="totalToPay">Итого к оплате</span>
-                    <div id="totalCost" class="text-[56px] sm:text-[64px] font-bold leading-none tracking-[-0.05em] tabular-nums text-slate-900 dark:text-slate-100 mt-1">0.00 €</div>
+                    <div id="totalCost" class="text-[clamp(2.75rem,14vw,3.5rem)] sm:text-[64px] font-bold leading-none tracking-[-0.05em] tabular-nums break-words text-slate-900 dark:text-slate-100 mt-1">0.00 €</div>
                     <p id="forecastLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-2"></p>
                     <p id="yearlyLine" class="hidden text-sm font-semibold text-day-soft dark:text-night-soft mt-1"></p>
                 </div>
@@ -431,35 +442,35 @@
             <div id="splitBody" class="hidden">
             <div class="grid grid-cols-2 gap-3 mt-4">
                 <div>
-                    <label for="splitPeople" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitPeople">Человек</label>
+                    <label for="splitPeople" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitPeople">Человек</label>
                     <input type="number" inputmode="numeric" id="splitPeople" step="1" min="1" max="20" value="2"
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
                 <div>
-                    <label for="splitShares" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitShares">Доли % (необязательно)</label>
+                    <label for="splitShares" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="splitShares">Доли % (необязательно)</label>
                     <input type="text" inputmode="decimal" id="splitShares" placeholder="50, 50" data-i18n-placeholder="splitSharesPlaceholder"
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
             </div>
             <div id="splitResult" class="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100"></div>
             <button id="splitCopyBtn" type="button" data-i18n="splitCopyBtn"
-                class="mt-3 text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Скопировать сводку</button>
+                class="mt-3 text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">Скопировать сводку</button>
             </div>
         </section>
 
         <!-- История расчётов -->
         <section id="historySection" class="border-t border-day-line dark:border-night-line py-6 transition rounded-[14px]">
-            <div class="flex items-center justify-between mb-4">
-                <div>
+            <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-3 mb-4">
+                <div class="min-w-0">
                     <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="historyTitle">История показаний</h2>
                     <p class="text-xs text-day-muted dark:text-night-muted mt-0.5" data-i18n="historyHint">Нажмите ↻ чтобы загрузить запись в калькулятор</p>
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
-                    <button id="importCsvBtn" type="button" data-i18n="importCsvBtn" aria-label="Импортировать историю из CSV-файла" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">
+                    <button id="importCsvBtn" type="button" data-i18n="importCsvBtn" aria-label="Импортировать историю из CSV-файла" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">
                         Импорт CSV
                     </button>
                     <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" aria-hidden="true" tabindex="-1">
-                    <button id="exportCsvBtn" type="button" data-i18n="exportCsvBtn" aria-label="Экспортировать историю в CSV-файл" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-day-line dark:disabled:hover:border-[#333c49] disabled:hover:text-slate-900 dark:disabled:hover:text-slate-100">
+                    <button id="exportCsvBtn" type="button" data-i18n="exportCsvBtn" aria-label="Экспортировать историю в CSV-файл" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-day-line dark:disabled:hover:border-[#333c49] disabled:hover:text-slate-900 dark:disabled:hover:text-slate-100">
                         Экспорт CSV
                     </button>
                 </div>
@@ -475,8 +486,8 @@
             <div class="flex items-center justify-between gap-3 mb-4">
                 <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="chartTitle">Расход по месяцам</h2>
                 <div class="flex items-center bg-day-pill dark:bg-night-pill p-[3px] rounded-full shrink-0">
-                    <button type="button" data-metric="total" class="chart-tab px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">€</button>
-                    <button type="button" data-metric="elec" class="chart-tab px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">kWh</button>
+                    <button type="button" data-metric="total" class="chart-tab px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">€</button>
+                    <button type="button" data-metric="elec" class="chart-tab px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer">kWh</button>
                 </div>
             </div>
 
@@ -494,8 +505,8 @@
             <h2 class="font-bold text-[17px] tracking-tight text-slate-900 dark:text-slate-100" data-i18n="dataTitle">Данные и напоминание</h2>
             <p class="text-xs text-day-muted dark:text-night-muted mt-0.5" data-i18n="backupHint">Бэкап одним файлом: история, тарифы, настройки и показания при заселении. Для переноса на другой телефон.</p>
             <div class="flex flex-wrap gap-2 mt-4">
-                <button id="exportBackupBtn" type="button" data-i18n="exportBackupBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Скачать бэкап</button>
-                <button id="importBackupBtn" type="button" data-i18n="importBackupBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Восстановить из бэкапа</button>
+                <button id="exportBackupBtn" type="button" data-i18n="exportBackupBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">Скачать бэкап</button>
+                <button id="importBackupBtn" type="button" data-i18n="importBackupBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">Восстановить из бэкапа</button>
                 <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" aria-hidden="true" tabindex="-1">
             </div>
             <div class="mt-6 pt-5 border-t border-day-line dark:border-night-line">
@@ -504,13 +515,13 @@
                     <span class="text-sm font-semibold text-slate-900 dark:text-slate-100" data-i18n="reminderEnable">Напоминать снимать показания</span>
                 </label>
                 <div id="reminderFields" class="hidden mt-4">
-                    <label for="reminderDay" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="reminderDayLabel">День месяца (1–28)</label>
+                    <label for="reminderDay" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="reminderDayLabel">День месяца (1–28)</label>
                     <input type="number" inputmode="numeric" id="reminderDay" step="1" min="1" max="28" value="25"
                         class="w-24 bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                     <p class="text-xs text-day-muted dark:text-night-muted mt-3 max-w-md" data-i18n="reminderHint">Приложение офлайн и не может само прислать push: оно покажет напоминание при открытии и уведомление, если разрешите. Надёжнее всего — событие в календаре телефона.</p>
                     <div class="flex flex-wrap gap-2 mt-3">
-                        <button id="reminderIcsBtn" type="button" data-i18n="reminderIcsBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Добавить в календарь (.ics)</button>
-                        <button id="reminderNotifyBtn" type="button" data-i18n="reminderNotifyBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2 rounded-full">Разрешить уведомления</button>
+                        <button id="reminderIcsBtn" type="button" data-i18n="reminderIcsBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">Добавить в календарь (.ics)</button>
+                        <button id="reminderNotifyBtn" type="button" data-i18n="reminderNotifyBtn" class="text-xs font-semibold text-slate-900 dark:text-slate-100 border border-day-line dark:border-[#333c49] hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full">Разрешить уведомления</button>
                     </div>
                 </div>
             </div>
@@ -533,17 +544,17 @@
             <div id="baseBody" class="mt-4">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label for="baseWater" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseWater">Вода (м³)</label>
+                    <label for="baseWater" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseWater">Вода (м³)</label>
                     <input type="number" inputmode="decimal" id="baseWater" step="0.001" placeholder="0.000"
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
                 <div>
-                    <label for="baseHot" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseHot">Горячая вода (м³)</label>
+                    <label for="baseHot" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseHot">Горячая вода (м³)</label>
                     <input type="number" inputmode="decimal" id="baseHot" step="0.001" placeholder="0.000"
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
                 <div>
-                    <label for="baseElec" class="block text-xs font-semibold text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
+                    <label for="baseElec" class="block text-xs font-semibold leading-snug text-day-muted dark:text-night-muted mb-1.5" data-i18n="baseElec">Электричество (kWh)</label>
                     <input type="number" inputmode="decimal" id="baseElec" step="1" placeholder="0"
                         class="w-full bg-day-field dark:bg-night-field border-0 rounded-[14px] px-3.5 py-3 text-slate-900 dark:text-slate-100 font-bold tabular-nums text-lg placeholder:text-day-muted dark:placeholder:text-night-muted focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                 </div>
@@ -577,7 +588,7 @@
             <h2 class="font-bold text-[17px] tracking-tight text-rose-600 dark:text-rose-400" data-i18n="dangerTitle">Опасная зона</h2>
             <p class="text-xs text-day-muted dark:text-night-muted mt-0.5 max-w-md" data-i18n="dangerHint">Сброс удалит историю и вернёт показания к значениям при заселении.</p>
             <button id="resetDemoBtn" type="button" data-i18n="resetBtn"
-                class="mt-4 text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 hover:border-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer px-3.5 py-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                class="mt-4 text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 hover:border-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer px-3.5 py-2.5 min-h-10 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
                 Сбросить к начальным
             </button>
         </section>
@@ -620,7 +631,7 @@
             <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="toastText">Сохранено</span>
             <button id="toastAction" type="button"
-                class="hidden pointer-events-auto ml-auto -mr-1 py-1.5 px-2 rounded-full text-emerald-400 hover:text-emerald-300 font-bold text-xs uppercase tracking-wide cursor-pointer">Вернуть</button>
+                class="hidden pointer-events-auto ml-auto -mr-1 py-2.5 px-3 min-h-10 rounded-full text-emerald-400 hover:text-emerald-300 font-bold text-xs uppercase tracking-wide cursor-pointer">Вернуть</button>
         </div>
     </div>
 
@@ -737,6 +748,11 @@
                 restoreShort: 'Загрузить',
                 deleteShort: 'Удалить',
                 emptyHistory: 'История расчётов пуста',
+                emptyTitle: 'Начнём с первого периода',
+                emptyStep1: 'Проверьте тарифы сверху — вода, горячая вода и электричество.',
+                emptyStep2: 'Введите предыдущие и текущие показания счётчиков.',
+                emptyStep3: 'Нажмите «Сохранить и перенести» — запись появится в истории.',
+                emptyHint: 'Здесь появятся сохранённые периоды, график и прогноз. Сначала введите тарифы и показания выше.',
                 baseTitle: 'Показания при заселении',
                 baseHint: 'Точка отсчёта для расхода с момента заселения',
                 baseWater: 'Холодная вода (м³)',
@@ -863,6 +879,11 @@
                 restoreShort: 'Laadi',
                 deleteShort: 'Kustuta',
                 emptyHistory: 'Näitude ajalugu on tühi',
+                emptyTitle: 'Alustame esimesest perioodist',
+                emptyStep1: 'Kontrolli üleval tariife — vesi, soe vesi ja elekter.',
+                emptyStep2: 'Sisesta mõõturite eelmised ja praegused näidud.',
+                emptyStep3: 'Vajuta „Salvesta ja vii üle“ — kirje ilmub ajalukku.',
+                emptyHint: 'Siia ilmuvad salvestatud perioodid, graafik ja prognoos. Sisesta esmalt ülal tariifid ja näidud.',
                 baseTitle: 'Algnäidud sissekolimisel',
                 baseHint: 'Võrdluspunkt tarbimisele alates sissekolimisest',
                 baseWater: 'Külm vesi (m³)',
@@ -989,6 +1010,11 @@
                 restoreShort: 'Load',
                 deleteShort: 'Delete',
                 emptyHistory: 'Reading history is empty',
+                emptyTitle: 'Let’s start with your first period',
+                emptyStep1: 'Check the tariffs at the top — water, hot water and electricity.',
+                emptyStep2: 'Enter the previous and current meter readings.',
+                emptyStep3: 'Tap “Save and carry over” — the entry will appear in history.',
+                emptyHint: 'Saved periods, the chart and the forecast will appear here. First enter tariffs and readings above.',
                 baseTitle: 'Move-in readings',
                 baseHint: 'Reference point for usage since move-in',
                 baseWater: 'Cold water (m³)',
@@ -1087,6 +1113,7 @@
             periodLabel: document.getElementById('periodLabel'),
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
+            onboardingHint: document.getElementById('onboardingHint'),
             exportCsvBtn: document.getElementById('exportCsvBtn'),
             importCsvBtn: document.getElementById('importCsvBtn'),
             importCsvInput: document.getElementById('importCsvInput'),
@@ -1197,8 +1224,8 @@
         function applyElecMode(mode) {
             elecTariffMode = mode === 'exchange' ? 'exchange' : 'fixed';
             const exchange = elecTariffMode === 'exchange';
-            const active = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
-            const idle = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            const active = 'px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const idle = 'px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
             els.elecModeFixedBtn.className = exchange ? idle : active;
             els.elecModeExchangeBtn.className = exchange ? active : idle;
             els.elecModeFixedBtn.setAttribute('aria-pressed', String(!exchange));
@@ -1216,8 +1243,8 @@
 
         function applyHeatingMode(mode) {
             heatingMode = mode === 'area' || mode === 'fixed' ? mode : 'off';
-            const active = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
-            const idle = 'px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            const active = 'px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const idle = 'px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
             els.heatingOffBtn.className = heatingMode === 'off' ? active : idle;
             els.heatingAreaBtn.className = heatingMode === 'area' ? active : idle;
             els.heatingFixedBtn.className = heatingMode === 'fixed' ? active : idle;
@@ -1232,8 +1259,8 @@
             localStorage.setItem(STORAGE_KEY_LANG, currentLang);
             document.documentElement.lang = currentLang;
 
-            const langActive = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
-            const langIdle = 'px-3 py-1.5 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
+            const langActive = 'px-3 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none';
+            const langIdle = 'px-3 py-2 min-h-10 rounded-full text-[13px] font-bold transition cursor-pointer text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white';
             els.langRuBtn.className = currentLang === 'ru' ? langActive : langIdle;
             els.langEtBtn.className = currentLang === 'et' ? langActive : langIdle;
             els.langEnBtn.className = currentLang === 'en' ? langActive : langIdle;
@@ -1703,7 +1730,7 @@
         function updateChartTabs() {
             document.querySelectorAll('.chart-tab').forEach(tab => {
                 const active = tab.dataset.metric === chartMetric;
-                tab.className = 'chart-tab px-3 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ' +
+                tab.className = 'chart-tab px-3 py-2 min-h-10 rounded-full text-xs font-bold transition cursor-pointer ' +
                     (active
                         ? 'bg-white text-slate-900 shadow dark:bg-night-active dark:text-white dark:shadow-none'
                         : 'text-day-soft dark:text-night-soft hover:text-slate-900 dark:hover:text-white');
@@ -2021,11 +2048,16 @@
         // Отрисовка истории карточками
         function renderHistory() {
             els.exportCsvBtn.disabled = historyData.length === 0;
+            if (els.onboardingHint) els.onboardingHint.classList.toggle('hidden', historyData.length > 0);
 
             if (historyData.length === 0) {
                 els.historyList.innerHTML = `
-                    <div class="py-8 text-center text-day-muted dark:text-night-muted text-sm">
-                        ${t('emptyHistory')}
+                    <div class="py-8 px-2 text-center">
+                        <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21.5c-4.142 0-7.5-3.358-7.5-7.5 0-4.636 6.326-10.67 7.12-11.404a.56.56 0 01.76 0C13.174 3.33 19.5 9.364 19.5 14c0 4.142-3.358 7.5-7.5 7.5z"/></svg>
+                        </div>
+                        <p class="font-bold text-[15px] text-slate-900 dark:text-slate-100">${t('emptyHistory')}</p>
+                        <p class="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-day-muted dark:text-night-muted">${t('emptyHint')}</p>
                     </div>
                 `;
                 renderChart();
@@ -2072,14 +2104,14 @@
                         ${item.heatingCost ? `<div class="mt-2 text-xs"><span class="text-[10px] uppercase tracking-wider text-day-muted dark:text-night-muted">${t('heating')}</span> <span class="font-bold tabular-nums text-slate-900 dark:text-slate-100">${fmtMoney(item.heatingCost)} €</span></div>` : ''}
                         <div class="mt-2 flex items-center justify-end gap-1">
                             <button type="button" onclick="restoreEntry('${item.id}')"
-                                class="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-day-soft dark:text-night-soft hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer">
+                                class="flex items-center gap-1.5 px-3 py-2.5 min-h-10 rounded-full text-xs font-semibold text-day-soft dark:text-night-soft hover:text-emerald-600 dark:hover:text-emerald-400 transition cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                                 </svg>
                                 ${t('restoreShort')}
                             </button>
                             <button type="button" onclick="deleteEntry('${item.id}')"
-                                class="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-day-soft dark:text-night-soft hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer">
+                                class="flex items-center gap-1.5 px-3 py-2.5 min-h-10 rounded-full text-xs font-semibold text-day-soft dark:text-night-soft hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                 </svg>
