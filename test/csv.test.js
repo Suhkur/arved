@@ -37,15 +37,15 @@ describe('historyToCsv', () => {
 
     test('semicolon delimiter, comma decimals, oldest period first', () => {
         const [header, nov, dec] = lines(Calc.historyToCsv(HISTORY));
-        assert.equal(header.split(';').length, 21);
+        assert.equal(header.split(';').length, 26);
         // 5.5 m³ × 2.31 = 12.71 €, 250 kWh × 0.24 = 60.00 €
-        assert.equal(nov, 'Ноябрь 2026;100,000;105,500;5,500;2,31;12,71;;;;;;1000;1250;250;0,24;60,00;fixed;;;;72,71');
+        assert.equal(nov, 'Ноябрь 2026;100,000;105,500;5,500;2,31;12,71;;;;;;1000;1250;250;0,24;60,00;fixed;;;;;;;;;72,71');
         // 4.75 m³ × 2.31 = 10.97 €, 240 kWh × 0.24 = 57.60 €
-        assert.equal(dec, 'Декабрь 2026;105,500;110,250;4,750;2,31;10,97;;;;;;1250;1490;240;0,24;57,60;fixed;;;;68,57');
+        assert.equal(dec, 'Декабрь 2026;105,500;110,250;4,750;2,31;10,97;;;;;;1250;1490;240;0,24;57,60;fixed;;;;;;;;;68,57');
     });
 
-    test('localized headers are used when 21 labels are given', () => {
-        const labels = Array.from({ length: 21 }, (_, i) => `Col${i}`);
+    test('localized headers are used when 26 labels are given', () => {
+        const labels = Array.from({ length: 26 }, (_, i) => `Col${i}`);
         const [header] = lines(Calc.historyToCsv(HISTORY, labels));
         assert.equal(header, labels.join(';'));
     });
@@ -79,12 +79,12 @@ describe('historyToCsv', () => {
         const csv = Calc.historyToCsv([
             { date: 'Oktoober 2026', prevWater: 90, currWater: 95.25, waterDiff: 5.25, prevElec: 800, currElec: 1000, elecDiff: 200, total: 60.13 }
         ]);
-        assert.equal(lines(csv)[1], 'Oktoober 2026;90,000;95,250;5,250;;;;;;;;800;1000;200;;;;;;;60,13');
+        assert.equal(lines(csv)[1], 'Oktoober 2026;90,000;95,250;5,250;;;;;;;;800;1000;200;;;;;;;;;;;;60,13');
     });
 
     test('missing readings become empty cells, not NaN', () => {
         const csv = Calc.historyToCsv([{ date: 'Январь 2027' }]);
-        assert.equal(lines(csv)[1], 'Январь 2027' + ';'.repeat(20));
+        assert.equal(lines(csv)[1], 'Январь 2027' + ';'.repeat(25));
         assert.ok(!csv.includes('NaN'));
     });
 

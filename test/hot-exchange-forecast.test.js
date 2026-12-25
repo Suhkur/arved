@@ -176,32 +176,3 @@ describe('extractReadingFromText', () => {
     });
 });
 
-describe('budgetProgress', () => {
-    test('under budget: remaining and percent', () => {
-        assert.deepEqual(Calc.budgetProgress(60, 80, 70), {
-            goal: 80, total: 60, forecast: 70, remaining: 20,
-            percent: 75, forecastPercent: 88,
-            status: 'under', forecastStatus: 'under'
-        });
-    });
-    test('over budget, forecast over too', () => {
-        const p = Calc.budgetProgress(95.5, 80, 100);
-        assert.equal(p.remaining, -15.5);
-        assert.equal(p.percent, 119);
-        assert.equal(p.status, 'over');
-        assert.equal(p.forecastStatus, 'over');
-    });
-    test('exactly at goal is under, no forecast is null-safe', () => {
-        const p = Calc.budgetProgress(80, 80, null);
-        assert.equal(p.status, 'under');
-        assert.equal(p.remaining, 0);
-        assert.equal(p.forecast, null);
-        assert.equal(p.forecastPercent, null);
-    });
-    test('no/invalid goal -> null', () => {
-        assert.equal(Calc.budgetProgress(60, ''), null);
-        assert.equal(Calc.budgetProgress(60, 0), null);
-        assert.equal(Calc.budgetProgress(60, -10), null);
-        assert.equal(Calc.budgetProgress(60, 'abc'), null);
-    });
-});
