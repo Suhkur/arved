@@ -245,14 +245,18 @@
         </section>
 
         <!-- История расчётов -->
-        <section class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg">
+        <section id="historySection" class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg transition">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="font-semibold text-base sm:text-lg text-slate-900 dark:text-white" data-i18n="historyTitle">История показаний</h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="historyHint">Нажмите ↻ чтобы загрузить запись в калькулятор</p>
                 </div>
-                <div class="flex items-center gap-1 shrink-0">
-                    <button id="exportCsvBtn" type="button" data-i18n="exportCsvBtn" class="text-xs text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-slate-500 dark:disabled:hover:text-slate-400 disabled:hover:bg-transparent">
+                <div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                    <button id="importCsvBtn" type="button" data-i18n="importCsvBtn" aria-label="Импортировать историю из CSV-файла" class="text-xs text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60">
+                        Импорт CSV
+                    </button>
+                    <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" aria-hidden="true" tabindex="-1">
+                    <button id="exportCsvBtn" type="button" data-i18n="exportCsvBtn" aria-label="Экспортировать историю в CSV-файл" class="text-xs text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-slate-500 dark:disabled:hover:text-slate-400 disabled:hover:bg-transparent">
                         Экспорт CSV
                     </button>
                     <button id="resetDemoBtn" type="button" data-i18n="resetBtn" class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition cursor-pointer px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60">
@@ -383,7 +387,16 @@
                 historyTitle: 'История показаний',
                 historyHint: 'Нажмите ↻ чтобы загрузить запись в калькулятор',
                 exportCsvBtn: 'Экспорт CSV',
+                importCsvBtn: 'Импорт CSV',
+                importCsvAria: 'Импортировать историю из CSV-файла',
+                exportCsvAria: 'Экспортировать историю в CSV-файл',
                 toastCsvExported: 'CSV с историей сохранён',
+                toastCsvImported: 'Импорт завершён: добавлено {added}, обновлено {updated}, пропущено {skipped}',
+                toastCsvImportUndone: 'Импорт отменён, история восстановлена',
+                toastCsvImportError: 'Не удалось импортировать: файл не похож на экспорт Arved, история не изменена',
+                toastCsvImportEmpty: 'Файл пустой — импортировать нечего',
+                toastCsvImportNoValid: 'В файле нет корректных записей (пропущено строк: {skipped}), история не изменена',
+                toastCsvImportTooBig: 'Файл слишком большой для импорта истории',
                 csvHeaders: ['Период', 'Вода, предыдущее (м³)', 'Вода, текущее (м³)', 'Вода, расход (м³)', 'Тариф воды (€/м³)', 'Сумма за воду (€)', 'Электричество, предыдущее (kWh)', 'Электричество, текущее (kWh)', 'Электричество, расход (kWh)', 'Тариф электричества (€/kWh)', 'Сумма за электричество (€)', 'Итого (€)'],
                 resetBtn: 'Сбросить к начальным',
                 resetConfirmTitle: 'Сбросить данные?',
@@ -438,7 +451,16 @@
                 historyTitle: 'Näitude ajalugu',
                 historyHint: 'Vajuta ↻ et laadida kirje kalkulaatorisse',
                 exportCsvBtn: 'Ekspordi CSV',
+                importCsvBtn: 'Impordi CSV',
+                importCsvAria: 'Impordi ajalugu CSV-failist',
+                exportCsvAria: 'Ekspordi ajalugu CSV-faili',
                 toastCsvExported: 'Ajaloo CSV salvestatud',
+                toastCsvImported: 'Import valmis: lisatud {added}, uuendatud {updated}, vahele jäetud {skipped}',
+                toastCsvImportUndone: 'Import tühistatud, ajalugu taastatud',
+                toastCsvImportError: 'Import ebaõnnestus: fail ei näe välja nagu Arvedi eksport, ajalugu ei muudetud',
+                toastCsvImportEmpty: 'Fail on tühi — pole midagi importida',
+                toastCsvImportNoValid: 'Failis pole korrektseid kirjeid (vahele jäetud ridu: {skipped}), ajalugu ei muudetud',
+                toastCsvImportTooBig: 'Fail on ajaloo importimiseks liiga suur',
                 csvHeaders: ['Periood', 'Vesi, eelmine (m³)', 'Vesi, praegune (m³)', 'Vesi, tarbimine (m³)', 'Vee tariif (€/m³)', 'Vee summa (€)', 'Elekter, eelmine (kWh)', 'Elekter, praegune (kWh)', 'Elekter, tarbimine (kWh)', 'Elektri tariif (€/kWh)', 'Elektri summa (€)', 'Kokku (€)'],
                 resetBtn: 'Taasta algandmed',
                 resetConfirmTitle: 'Kas taastada algandmed?',
@@ -523,6 +545,9 @@
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
             exportCsvBtn: document.getElementById('exportCsvBtn'),
+            importCsvBtn: document.getElementById('importCsvBtn'),
+            importCsvInput: document.getElementById('importCsvInput'),
+            historySection: document.getElementById('historySection'),
             themeBtn: document.getElementById('themeBtn'),
             themeIconMoon: document.getElementById('themeIconMoon'),
             themeIconSun: document.getElementById('themeIconSun'),
@@ -590,6 +615,9 @@
                 const key = el.getAttribute('data-i18n-placeholder');
                 el.placeholder = t(key);
             });
+
+            els.importCsvBtn.setAttribute('aria-label', t('importCsvAria'));
+            els.exportCsvBtn.setAttribute('aria-label', t('exportCsvAria'));
 
             renderHistory();
             calculate();
@@ -934,6 +962,82 @@
             showToast(t('toastCsvExported'));
         }
 
+        // Импорт истории из CSV (формат и слияние — см. calc.js).
+        // Существующая история не стирается: тот же период обновляется,
+        // новые добавляются, остальные остаются. Импорт можно отменить
+        // кнопкой в тосте.
+        function fillTemplate(template, values) {
+            return Object.keys(values).reduce(
+                (text, key) => text.replace(`{${key}}`, values[key]), template);
+        }
+
+        async function handleImportCsvFile(file) {
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast(t('toastCsvImportTooBig'), true);
+                return;
+            }
+            if (!/\.csv$/i.test(file.name || '') && file.type && !/csv|text/.test(file.type)) {
+                showToast(t('toastCsvImportError'), true);
+                return;
+            }
+
+            let text;
+            try {
+                text = typeof file.text === 'function'
+                    ? await file.text()
+                    : await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsText(file);
+                    });
+            } catch (e) {
+                showToast(t('toastCsvImportError'), true);
+                return;
+            }
+
+            const parsed = Calc.parseCsvHistory(text);
+            if (parsed.error === 'empty') {
+                showToast(t('toastCsvImportEmpty'), true);
+                return;
+            }
+            if (parsed.error === 'no-valid-rows') {
+                showToast(fillTemplate(t('toastCsvImportNoValid'), { skipped: parsed.skipped }), true);
+                return;
+            }
+            if (parsed.error) {
+                showToast(t('toastCsvImportError'), true);
+                return;
+            }
+
+            const previousHistory = historyData;
+            const merged = Calc.mergeHistory(historyData, parsed.entries);
+            historyData = merged.history;
+            localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+            renderHistory();
+            calculate();
+
+            showToast(
+                fillTemplate(t('toastCsvImported'), {
+                    added: merged.added,
+                    updated: merged.updated,
+                    skipped: parsed.skipped
+                }),
+                false,
+                {
+                    label: t('undoDelete'),
+                    onClick: () => {
+                        historyData = previousHistory;
+                        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyData));
+                        renderHistory();
+                        calculate();
+                        showToast(t('toastCsvImportUndone'));
+                    }
+                }
+            );
+        }
+
         // Отрисовка истории карточками
         function renderHistory() {
             els.exportCsvBtn.disabled = historyData.length === 0;
@@ -1124,6 +1228,32 @@
 
         els.saveBtn.addEventListener('click', handleSaveRecord);
         els.exportCsvBtn.addEventListener('click', handleExportCsv);
+        els.importCsvBtn.addEventListener('click', () => els.importCsvInput.click());
+        els.importCsvInput.addEventListener('change', () => {
+            const file = els.importCsvInput.files && els.importCsvInput.files[0];
+            // Сброс значения: тот же файл можно выбрать повторно.
+            els.importCsvInput.value = '';
+            handleImportCsvFile(file);
+        });
+
+        // Перетаскивание CSV прямо на раздел истории.
+        ['dragenter', 'dragover'].forEach(eventName => {
+            els.historySection.addEventListener(eventName, event => {
+                event.preventDefault();
+                els.historySection.classList.add('ring-2', 'ring-emerald-400');
+            });
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            els.historySection.addEventListener(eventName, event => {
+                event.preventDefault();
+                els.historySection.classList.remove('ring-2', 'ring-emerald-400');
+            });
+        });
+        els.historySection.addEventListener('drop', event => {
+            const file = event.dataTransfer && event.dataTransfer.files &&
+                event.dataTransfer.files[0];
+            handleImportCsvFile(file);
+        });
         els.resetDemoBtn.addEventListener('click', openResetDialog);
         els.resetCancelBtn.addEventListener('click', closeResetDialog);
         els.resetConfirmBtn.addEventListener('click', () => {

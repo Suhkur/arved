@@ -22,6 +22,12 @@ fully offline after the first load.
   per-meter costs and total. The file is UTF-8 with BOM, semicolon-delimited
   with comma decimals, so it opens correctly in Excel/LibreOffice under
   RU/ET locales; headers follow the current interface language.
+- "Import CSV" next to it reads such a file back (button, or drag-and-drop
+  onto the history section) to move history between devices or restore it.
+  Existing history is never wiped: a period already present is updated, new
+  periods are added, the rest stays; the toast reports added/updated/skipped
+  counts and offers undo. Headers in either RU or ET are accepted regardless
+  of interface language, as are comma-delimited files with dot decimals.
 - RU / ET interface switch, both persisted.
 - Light and dark themes with a header toggle; the choice is remembered and applied
   before the first paint so the app never flashes.
@@ -37,7 +43,7 @@ fully offline after the first load.
 ```
 index.html            app markup + UI logic
 calc.js               pure calculation logic (shared with tests)
-test/*.test.js        calculation + CSV export tests, run with `npm test`
+test/*.test.js        calculation + CSV export/import tests, run with `npm test`
 manifest.json         install metadata, icons, colors
 sw.js                 service worker: precache + offline navigation
 css/app.css           compiled Tailwind output (committed, do not edit by hand)
