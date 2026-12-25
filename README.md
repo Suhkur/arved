@@ -30,7 +30,9 @@ fully offline after the first load.
 ## Project layout
 
 ```
-index.html            app markup + logic
+index.html            app markup + UI logic
+calc.js               pure calculation logic (shared with tests)
+test/calc.test.js     calculation tests, run with `npm test`
 manifest.json         install metadata, icons, colors
 sw.js                 service worker: precache + offline navigation
 css/app.css           compiled Tailwind output (committed, do not edit by hand)
@@ -82,6 +84,12 @@ old files until the cache version changes:
 
 `index.html` registers the worker, and when a new version takes over it reloads
 the page once so the fresh shell is shown. Old caches are deleted on activation.
+
+## Tests
+
+```bash
+npm test              # calculation tests (plain Node, no dependencies)
+```
 
 ## Testing offline
 

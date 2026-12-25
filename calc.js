@@ -1,0 +1,209 @@
+/* ------------------------------------------------------------------
+   Arved — pure calculation logic, shared by index.html and the tests
+   in test/calc.test.js. No DOM, no storage, no dependencies: every
+   function takes plain values and returns plain values, so the money
+   math can be verified with `npm test` (plain Node, node:test).
+
+   Loaded in the browser as a classic script before the app script in
+   index.html (exposes window.ArvedCalc) and required from Node tests
+   via module.exports. Keep it next to sw.js / index.html and listed
+   in the service worker precache so the app still works offline.
+   ------------------------------------------------------------------ */
+(function (root, factory) {
+    const api = factory();
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    }
+    root.ArvedCalc = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    // Форматирование чисел
+    function fmtWater(num) {
+        return Number(num).toFixed(3);
+    }
+
+    function fmtMoney(num) {
+        return Number(num).toFixed(2);
+    }
+
+    /* Основной расчёт: расход и суммы по двум счётчикам.
+       Inputs are the raw field values (strings or numbers), exactly as
+       calculate() in index.html read them: tariffs are clamped to >= 0,
+       an unparsable tariff counts as 0, water diff is rounded to 3
+       decimals, electricity diff to whole kWh, costs and total to
+       cents. A current reading below the previous one is an error and
+       contributes 0; missing readings contribute 0 and make the result
+       incomplete. */
+    function computeReadings(input) {
+        const wTariff = Math.max(0, parseFloat(input.waterTariff) || 0);
+        const eTariff = Math.max(0, parseFloat(input.elecTariff) || 0);
+
+        const pWater = parseFloat(input.prevWater);
+        const cWater = parseFloat(input.currWater);
+        const pElec = parseFloat(input.prevElec);
+        const cElec = parseFloat(input.currElec);
+
+        let waterDiff = 0;
+        let waterCost = 0;
+        let hasWaterError = false;
+
+        if (!isNaN(pWater) && !isNaN(cWater)) {
+            if (cWater < pWater) {
+                hasWaterError = true;
+            } else {
+                waterDiff = +(cWater - pWater).toFixed(3);
+                waterCost = +(waterDiff * wTariff).toFixed(2);
+            }
+        }
+
+        let elecDiff = 0;
+        let elecCost = 0;
+        let hasElecError = false;
+
+        if (!isNaN(pElec) && !isNaN(cElec)) {
+            if (cElec < pElec) {
+                hasElecError = true;
+            } else {
+                elecDiff = Math.round(cElec - pElec);
+                elecCost = +(elecDiff * eTariff).toFixed(2);
+            }
+        }
+
+        const total = +(waterCost + elecCost).toFixed(2);
+
+        return {
+            hasError: hasWaterError || hasElecError,
+            hasWaterError,
+            hasElecError,
+            isComplete: !isNaN(pWater) && !isNaN(cWater) && !isNaN(pElec) && !isNaN(cElec),
+            pWater, cWater, waterDiff, waterCost, wTariff,
+            pElec, cElec, elecDiff, elecCost, eTariff,
+            total
+        };
+    }
+
+    /* Сравнение расхода с предыдущим сохранённым периодом.
+       Returns null when there is nothing to compare (either side 0 or
+       missing), otherwise the percent change and how renderTrend
+       presents it. */
+    function trendInfo(currentDiff, previousDiff) {
+        if (!previousDiff || !currentDiff) return null;
+
+        const pct = ((currentDiff - previousDiff) / previousDiff) * 100;
+        return {
+            pct,
+            arrow: pct > 0 ? '▲' : '▼',
+            isUp: pct > 0,
+            rounded: Math.round(Math.abs(pct))
+        };
+    }
+
+    /* Предупреждение о подозрительно большом расходе.
+       Compared against the most recent history entry with a positive
+       water diff (history is newest-first). A reading at least 3x the
+       previous period is a 'jump'; otherwise a diff at or above the
+       hard threshold (200 m³ water, 5000 kWh electricity) is 'huge'.
+       Jump takes precedence when both apply. */
+    function sanityIssues(waterDiff, elecDiff, historyData) {
+        const last = (historyData || []).find(x => x.waterDiff > 0);
+        const issues = [];
+
+        const rules = [
+            { kind: 'water', diff: waterDiff, prev: last ? Number(last.waterDiff) : 0, hard: 200 },
+            { kind: 'elec', diff: elecDiff, prev: last ? Number(last.elecDiff) : 0, hard: 5000 }
+        ];
+
+        rules.forEach(rule => {
+            if (!rule.diff || rule.diff <= 0) return;
+
+            const factor = rule.prev > 0 ? rule.diff / rule.prev : 0;
+            const jumped = rule.prev > 0 && factor >= 3;
+            const huge = rule.diff >= rule.hard;
+
+            if (jumped) {
+                issues.push({ kind: rule.kind, type: 'jump', diff: rule.diff, prev: rule.prev, factor });
+            } else if (huge) {
+                issues.push({ kind: rule.kind, type: 'huge', diff: rule.diff, prev: rule.prev, hard: rule.hard });
+            }
+        });
+
+        return issues;
+    }
+
+    // Показания при заселении: unparsable fields fall back to defaults.
+    function parseBase(waterValue, elecValue, defaults) {
+        const w = parseFloat(waterValue);
+        const e = parseFloat(elecValue);
+        return {
+            water: isNaN(w) ? defaults.water : w,
+            elec: isNaN(e) ? defaults.elec : e
+        };
+    }
+
+    /* Расход с момента заселения. Uses the current reading when present,
+       otherwise the previous one. A side is null (shown as "—") when the
+       base is not positive or the result would be negative/missing. */
+    function sinceMoveIn(base, pWater, cWater, pElec, cElec) {
+        const waterNow = !isNaN(cWater) ? cWater : pWater;
+        const elecNow = !isNaN(cElec) ? cElec : pElec;
+
+        const sinceWater = isNaN(waterNow) ? NaN : waterNow - base.water;
+        const sinceElec = isNaN(elecNow) ? NaN : elecNow - base.elec;
+
+        return {
+            water: (base.water > 0 && sinceWater >= 0) ? sinceWater : null,
+            elec: (base.elec > 0 && sinceElec >= 0) ? sinceElec : null
+        };
+    }
+
+    // Название текущего месяца на выбранном языке ("Декабрь 2026").
+    function defaultPeriodName(months, now) {
+        const date = now || new Date();
+        return `${months[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    /* Следующий период после сохранённой записи. Parses "<Month> <Year>"
+       in the given month names; anything unparsable falls back to the
+       month after `now`. December rolls over to January of next year. */
+    function nextPeriodName(fromLabel, months, now) {
+        const date = now || new Date();
+        const raw = (fromLabel || '').trim();
+        const spaceAt = raw.lastIndexOf(' ');
+
+        if (spaceAt > 0) {
+            const name = raw.slice(0, spaceAt);
+            const year = parseInt(raw.slice(spaceAt + 1), 10);
+            const idx = months.indexOf(name);
+
+            if (idx >= 0 && !isNaN(year)) {
+                const nextIdx = (idx + 1) % 12;
+                return `${months[nextIdx]} ${nextIdx === 0 ? year + 1 : year}`;
+            }
+        }
+
+        const nextIdx = (date.getMonth() + 1) % 12;
+        return `${months[nextIdx]} ${nextIdx === 0 ? date.getFullYear() + 1 : date.getFullYear()}`;
+    }
+
+    // Короткая подпись периода для графика: "Декабрь 2026" -> "Дек 26".
+    function chartLabel(date) {
+        const full = String(date || '');
+        const m = full.match(/^([^\s]+)\s+(\d{4})$/);
+        if (m) return `${m[1].slice(0, 3)} ${m[2].slice(2)}`;
+        return full.slice(0, 6);
+    }
+
+    return {
+        fmtWater,
+        fmtMoney,
+        computeReadings,
+        trendInfo,
+        sanityIssues,
+        parseBase,
+        sinceMoveIn,
+        defaultPeriodName,
+        nextPeriodName,
+        chartLabel
+    };
+});

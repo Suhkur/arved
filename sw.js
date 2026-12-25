@@ -5,7 +5,7 @@
    are deleted on activate.
    ------------------------------------------------------------------ */
 
-const VERSION = 'arved-v1.6.0';
+const VERSION = 'arved-v1.6.1';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -14,6 +14,7 @@ const RUNTIME_CACHE = `${VERSION}-runtime`;
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './calc.js',
   './manifest.json',
   './css/app.css',
   './fonts/inter-latin.woff2',
