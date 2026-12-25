@@ -30,7 +30,9 @@ fully offline after the first load.
   of interface language, as are comma-delimited files with dot decimals.
 - RU / ET interface switch, both persisted.
 - Light and dark themes with a header toggle; the choice is remembered and applied
-  before the first paint so the app never flashes.
+  before the first paint so the app never flashes. Both share one minimal design:
+  an airy sheet with hairline dividers, a single green accent and a huge total —
+  near-white in light theme, deep neutral (`#14181f`) in dark.
 - A bar chart of the last twelve periods, switchable between €, m³ and kWh.
 - A compact euro trend of the last six periods inside the total-to-pay panel,
   with a link that jumps to the full chart in the € view.
