@@ -53,13 +53,22 @@
 
 
         <!-- Первый запуск: подсказка, пока история пуста -->
-        <div id="onboardingHint" class="hidden mb-6 rounded-[18px] border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-5 py-4">
-            <p class="font-bold text-[15px] text-slate-900 dark:text-slate-100" data-i18n="emptyTitle">Начнём с первого периода</p>
-            <ol class="mt-2 space-y-1.5 text-sm leading-relaxed text-day-soft dark:text-night-soft list-none">
-                <li><span class="font-bold text-emerald-600 dark:text-emerald-400">1.</span> <span data-i18n="emptyStep1">Проверьте тарифы сверху — вода, горячая вода и электричество.</span></li>
-                <li><span class="font-bold text-emerald-600 dark:text-emerald-400">2.</span> <span data-i18n="emptyStep2">Введите предыдущие и текущие показания счётчиков.</span></li>
-                <li><span class="font-bold text-emerald-600 dark:text-emerald-400">3.</span> <span data-i18n="emptyStep3">Нажмите «Сохранить период» — запись появится в истории.</span></li>
-            </ol>
+        <div id="onboardingHint" class="hidden mb-6 rounded-[18px] border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-5 py-4 transition-all duration-300">
+            <button type="button" id="onboardingToggleBtn" aria-expanded="true" aria-controls="onboardingBody" class="flex w-full items-center justify-between gap-3 text-left cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                <span id="onboardingTitle" class="font-bold text-[15px] text-slate-900 dark:text-slate-100">Начнём с первого периода</span>
+                <span id="onboardingChevron" aria-hidden="true" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 transition-transform duration-300">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+            </button>
+            <div id="onboardingBody" class="onboarding-body">
+                <div class="min-h-0 overflow-hidden">
+                    <ol class="mt-2 space-y-1.5 text-sm leading-relaxed text-day-soft dark:text-night-soft list-none">
+                        <li><span class="font-bold text-emerald-600 dark:text-emerald-400">1.</span> <span data-i18n="emptyStep1">Проверьте тарифы сверху — вода, горячая вода и электричество.</span></li>
+                        <li><span class="font-bold text-emerald-600 dark:text-emerald-400">2.</span> <span data-i18n="emptyStep2">Введите предыдущие и текущие показания счётчиков.</span></li>
+                        <li><span class="font-bold text-emerald-600 dark:text-emerald-400">3.</span> <span data-i18n="emptyStep3">Нажмите «Сохранить период» — запись появится в истории.</span></li>
+                    </ol>
+                </div>
+            </div>
         </div>
 
         <!-- Первый запуск: есть ли счётчик горячей воды -->
@@ -768,6 +777,7 @@
                 deleteShort: 'Удалить',
                 emptyHistory: 'История расчётов пуста',
                 emptyTitle: 'Начнём с первого периода',
+                howItWorks: 'Как пользоваться',
                 emptyStep1: 'Проверьте тарифы сверху — вода, горячая вода и электричество.',
                 emptyStep2: 'Введите предыдущие и текущие показания счётчиков.',
                 emptyStep3: 'Нажмите «Сохранить период» — запись появится в истории.',
@@ -900,6 +910,7 @@
                 deleteShort: 'Kustuta',
                 emptyHistory: 'Näitude ajalugu on tühi',
                 emptyTitle: 'Alustame esimesest perioodist',
+                howItWorks: 'Kuidas kasutada',
                 emptyStep1: 'Kontrolli üleval tariife — vesi, soe vesi ja elekter.',
                 emptyStep2: 'Sisesta mõõturite eelmised ja praegused näidud.',
                 emptyStep3: 'Vajuta „Salvesta periood“ — kirje ilmub ajalukku.',
@@ -1032,6 +1043,7 @@
                 deleteShort: 'Delete',
                 emptyHistory: 'Reading history is empty',
                 emptyTitle: 'Let’s start with your first period',
+                howItWorks: 'How it works',
                 emptyStep1: 'Check the tariffs at the top — water, hot water and electricity.',
                 emptyStep2: 'Enter the previous and current meter readings.',
                 emptyStep3: 'Tap “Save period” — the entry will appear in history.',
@@ -1135,6 +1147,9 @@
             saveBtn: document.getElementById('saveBtn'),
             historyList: document.getElementById('historyList'),
             onboardingHint: document.getElementById('onboardingHint'),
+            onboardingToggleBtn: document.getElementById('onboardingToggleBtn'),
+            onboardingTitle: document.getElementById('onboardingTitle'),
+            onboardingChevron: document.getElementById('onboardingChevron'),
             exportCsvBtn: document.getElementById('exportCsvBtn'),
             importCsvBtn: document.getElementById('importCsvBtn'),
             importCsvInput: document.getElementById('importCsvInput'),
@@ -1261,6 +1276,20 @@
         function refreshSectionLabels() {
             setSectionOpen('split', splitOpen);
             setSectionOpen('base', baseOpen);
+            applyOnboardingState();
+        }
+
+        // Подсказка первого запуска: стильно сворачивается в компактную
+        // полоску «Как пользоваться», состояние запоминается.
+        let onboardingOpen = true;
+
+        function applyOnboardingState() {
+            if (!els.onboardingHint) return;
+            els.onboardingHint.classList.toggle('onboarding-collapsed', !onboardingOpen);
+            els.onboardingToggleBtn.setAttribute('aria-expanded', String(onboardingOpen));
+            els.onboardingToggleBtn.setAttribute('aria-label', t('howItWorks'));
+            els.onboardingTitle.textContent = t(onboardingOpen ? 'emptyTitle' : 'howItWorks');
+            els.onboardingChevron.classList.toggle('-rotate-90', !onboardingOpen);
         }
 
         // Простой режим для новичков: видны тарифы (хол. вода + свет),
@@ -2328,6 +2357,8 @@
             baseOpenExplicit = false;
             simpleMode = true;
             hasHotMeter = null;
+            onboardingOpen = true;
+            applyOnboardingState();
             baseFilledState = false;
             applySimpleMode();
             setSectionOpen('split', false);
@@ -2367,7 +2398,8 @@
                     heatingFixed: els.heatingFixed.value,
                     otherCosts: els.otherCosts.value,
                     simpleMode,
-                    hasHotMeter
+                    hasHotMeter,
+                    onboardingOpen
                 }));
             } catch (e) {}
         }
@@ -2412,6 +2444,7 @@
         els.modeAdvancedBtn.addEventListener('click', () => { simpleMode = false; applySimpleMode(); calculate(); saveLocalInputs(); });
         els.hotMeterYesBtn.addEventListener('click', () => { hasHotMeter = true; applySimpleMode(); calculate(); saveLocalInputs(); });
         els.hotMeterNoBtn.addEventListener('click', () => { hasHotMeter = false; applySimpleMode(); calculate(); saveLocalInputs(); });
+        els.onboardingToggleBtn.addEventListener('click', () => { onboardingOpen = !onboardingOpen; applyOnboardingState(); saveLocalInputs(); });
         els.splitToggleBtn.addEventListener('click', () => { splitOpenExplicit = true; setSectionOpen('split', !splitOpen); saveLocalInputs(); });
         els.baseToggleBtn.addEventListener('click', () => { baseOpenExplicit = true; setSectionOpen('base', !baseOpen); saveLocalInputs(); });
         [els.splitPeople, els.splitShares].forEach(input => {
@@ -2613,6 +2646,9 @@
             }
             hasHotMeter = savedInputs && hasSavedBool(savedInputs.hasHotMeter)
                 ? savedBool(savedInputs.hasHotMeter) : null;
+            onboardingOpen = !(savedInputs && hasSavedBool(savedInputs.onboardingOpen))
+                || savedBool(savedInputs.onboardingOpen);
+            applyOnboardingState();
             applySimpleMode();
             baseOpenExplicit = Boolean(savedInputs && hasSavedBool(savedInputs.baseOpen));
             setSectionOpen('base', baseOpenExplicit

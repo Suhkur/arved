@@ -878,7 +878,7 @@
         'heatingMode', 'heatingRate', 'apartmentArea', 'heatingFixed', 'otherCosts',
         'prevWater', 'currWater', 'prevHot', 'currHot',
         'prevElec', 'currElec', 'periodLabel', 'splitPeople', 'splitShares',
-        'splitOpen', 'baseOpen', 'simpleMode', 'hasHotMeter'
+        'splitOpen', 'baseOpen', 'simpleMode', 'hasHotMeter', 'onboardingOpen'
     ];
     const BACKUP_HISTORY_NUMBERS = [
         'prevWater', 'currWater', 'waterDiff', 'prevHot', 'currHot',

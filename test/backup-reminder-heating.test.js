@@ -120,13 +120,14 @@ describe('JSON backup serialize/parse', () => {
     test('simple mode, hot-meter answer and signature theme round-trip', () => {
         const backup = Calc.serializeBackup({
             ...state, theme: 'signature',
-            inputs: { ...state.inputs, simpleMode: true, hasHotMeter: false }
+            inputs: { ...state.inputs, simpleMode: true, hasHotMeter: false, onboardingOpen: false }
         });
         const parsed = Calc.parseBackup(JSON.stringify(backup));
         assert.equal(parsed.ok, true);
         assert.equal(parsed.data.theme, 'signature');
         assert.equal(parsed.data.inputs.simpleMode, 'true');
         assert.equal(parsed.data.inputs.hasHotMeter, 'false');
+        assert.equal(parsed.data.inputs.onboardingOpen, 'false');
     });
     test('invalid JSON / foreign file / newer version rejected', () => {
         assert.equal(Calc.parseBackup('{oops').error, 'invalid-json');

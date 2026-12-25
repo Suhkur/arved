@@ -122,3 +122,22 @@ html.signature #totalCost {
   background-clip: text;
   color: transparent;
 }
+
+/* Подсказка первого запуска: плавное сворачивание (grid-rows + opacity),
+   в свёрнутом виде — компактная полоска «Как пользоваться». */
+.onboarding-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.35s ease, opacity 0.25s ease;
+}
+#onboardingHint.onboarding-collapsed {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  border-radius: 999px;
+}
+#onboardingHint.onboarding-collapsed .onboarding-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
