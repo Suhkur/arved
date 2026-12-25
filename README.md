@@ -31,7 +31,9 @@ fully offline after the first load.
   while the previous reading still mirrors the base, editing the base updates it
   too. The card also shows a running "since move-in" total. Once filled,
   the section collapses (expandable; the choice is remembered).
-- No demo history is shipped: a fresh install starts with an empty history list.
+- No demo history is shipped: a fresh install starts with an empty history
+  list, a three-step onboarding hint (tariffs → readings → save) and a
+  friendly empty state; both disappear once the first period is saved.
 - Live totals, and a trend line showing the change against the last saved period.
 - Saving a reading moves the current value into the previous field and advances the
   period label to the next month.
@@ -128,6 +130,10 @@ Any static host works: GitHub Pages, Netlify, Cloudflare Pages, Vercel, a VPS.
 - Android / Chrome: open the site, menu → "Install app" (or the in-page prompt).
 - iPhone / Safari: Share → "Add to Home Screen". iOS uses
   `apple-touch-icon-180.png` and the `apple-mobile-web-app-*` meta tags.
+- Installed name is "Arved" (`short_name`); the droplet icon sits in the
+  green accent on the A-dark sheet colour, maskable variants keep the
+  artwork inside the Android safe zone, and manifest theme/background
+  colours match the dark theme (`#0b0e13`).
 
 ## Releasing an update
 

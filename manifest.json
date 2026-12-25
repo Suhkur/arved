@@ -1,17 +1,26 @@
 {
   "name": "Arved / Счётчики — Tallinn",
   "short_name": "Arved",
-  "description": "Счётчики воды и электричества для Tallinn: расчёт по тарифам, история показаний и копирование сводки. Работает без интернета.",
+  "id": "./",
+  "description": "Счётчики воды и электричества, отопление и прочие расходы для Tallinn: расчёт по тарифам, история, прогноз и бэкап. Работает без интернета.",
   "lang": "ru",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait-primary",
   "background_color": "#0b0e13",
   "theme_color": "#0b0e13",
-  "categories": ["utilities", "productivity", "finance"],
+  "categories": [
+    "utilities",
+    "productivity",
+    "finance"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
